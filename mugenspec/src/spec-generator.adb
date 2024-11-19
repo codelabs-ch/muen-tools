@@ -16,9 +16,12 @@
 --  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 --
 
+with Mutools.XML_Utils;
+
 with Spec.Utils;
 with Spec.Policy_Gpr;
 with Spec.Skp;
+with Spec.Skp_Arch;
 with Spec.Skp_Events;
 with Spec.Skp_Scheduling;
 with Spec.Skp_Hardware;
@@ -41,6 +44,11 @@ is
       Skp.Write
         (Output_Dir => Output_Dir,
          Policy     => Policy);
+      if not Mutools.XML_Utils.Is_Arm64 (Policy => Policy) then
+         Skp_Arch.Write
+           (Output_Dir => Output_Dir,
+            Policy     => Policy);
+       end if;
       Skp_Scheduling.Write
         (Output_Dir => Output_Dir,
          Policy     => Policy);
