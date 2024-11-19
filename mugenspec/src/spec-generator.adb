@@ -48,7 +48,7 @@ is
          Skp_Arch.Write
            (Output_Dir => Output_Dir,
             Policy     => Policy);
-       end if;
+      end if;
       Skp_Scheduling.Write
         (Output_Dir => Output_Dir,
          Policy     => Policy);

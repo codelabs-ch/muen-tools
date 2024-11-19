@@ -16,7 +16,11 @@
 --  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 --
 
+with Ada.Strings.Fixed;
+
 with Interfaces;
+
+with DOM.Core.Elements;
 
 with Mulog;
 with Muxml.Utils;
@@ -42,7 +46,13 @@ is
               XPath => "/system/memory/memory[@type='system_vmxon' and "
               & "contains(string(@name),'kernel_0')]",
               Name  => "physicalAddress"));
-
+      CPU_Arch   : constant DOM.Core.Node := Muxml.Utils.Get_Element
+        (Doc   => Policy.Doc,
+         XPath => "/system/hardware/processor/*");
+      Timer_Rate : constant Natural := Natural'Value
+        (DOM.Core.Elements.Get_Attribute
+          (Elem => CPU_Arch,
+           Name => "vmxTimerRate"));
       Tmpl : Mutools.Templates.Template_Type;
    begin
       Mulog.Log (Msg => "Writing system spec to '" & Output_Dir & "/"
@@ -54,6 +64,12 @@ is
         (Template => Tmpl,
          Pattern  => "__vmxon_addr__",
          Content  => Mutools.Utils.To_Hex (Number => VMXON_Addr));
+      Mutools.Templates.Replace
+        (Template => Tmpl,
+         Pattern  => "__vmx_timer_rate__",
+         Content  => Ada.Strings.Fixed.Trim
+           (Source => Timer_Rate'Img,
+            Side   => Ada.Strings.Left));
       Mutools.Templates.Write
         (Template => Tmpl,
          Filename => Output_Dir & "/" & Filename);
