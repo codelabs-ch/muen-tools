@@ -77,6 +77,17 @@ package body Expanders.Kernel.Test_Data is
 
    -------------------------------------------------------------------------
 
+   procedure Pre_Map_Vtd_IQs (Data : in out Muxml.XML_Data_Type)
+   is
+   begin
+      Add_Section_Skeleton (Data => Data);
+      Hardware.Add_BSP_CPU_ID (Data => Data);
+      Hardware.Add_Processor_CPU_IDs (Data => Data);
+      Memory.Add_VTd_IQ_Regions (Data => Data);
+   end Pre_Map_Vtd_IQs;
+
+   -------------------------------------------------------------------------
+
    procedure Pre_Vga_Diagnostics (Data : in out Muxml.XML_Data_Type)
    is
       Diag_Dev : constant DOM.Core.Node := Muxml.Utils.Get_Element

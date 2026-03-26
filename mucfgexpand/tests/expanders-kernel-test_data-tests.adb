@@ -303,6 +303,27 @@ package body Expanders.Kernel.Test_Data.Tests is
    end Test_Add_Microcode_Mappings;
 --  end read only
 
+
+--  begin read only
+   procedure Test_Add_VTd_IQ_Mappings (Gnattest_T : in out Test);
+   procedure Test_Add_VTd_IQ_Mappings_95fe41 (Gnattest_T : in out Test) renames Test_Add_VTd_IQ_Mappings;
+--  id:2.2/95fe4100b8752f55/Add_VTd_IQ_Mappings/1/0/
+   procedure Test_Add_VTd_IQ_Mappings (Gnattest_T : in out Test) is
+--  end read only
+
+      pragma Unreferenced (Gnattest_T);
+
+   begin
+      Test_Utils.Expander.Run_Test
+        (Filename => "obj/kernel_vtd_iq_mappings.xml",
+         Ref_Diff => "data/kernel_vtd_iq_mappings.xml.diff",
+         Pre      => Pre_Map_Vtd_IQs'Access,
+         Expander => Add_VTd_IQ_Mappings'Access);
+--  begin read only
+   end Test_Add_VTd_IQ_Mappings;
+--  end read only
+
+
 --  begin read only
 --  id:2.2/02/
 --

@@ -1,0 +1,32 @@
+  <processor cpuCores="2">                                                                                                                                <processor cpuCores="2">
+   <x86_64 bspApicId="2" tscFrequency="2900000" vmxTimerRate="5">                                                                                          <x86_64 bspApicId="2" tscFrequency="2900000" vmxTimerRate="5">
+    <cpu apicId="0"/>                                                                                                                                |      <cpu apicId="0" cpuId="1"/>
+    <cpu apicId="2"/>                                                                                                                                |      <cpu apicId="2" cpuId="0"/>
+   </x86_64>                                                                                                                                               </x86_64>
+  </processor>                                                                                                                                            </processor>
+--
+  <memory caching="UC" name="crash_audit" physicalAddress="16#0006_0000#" size="16#1000#" type="subject_crash_audit"/>                                    <memory caching="UC" name="crash_audit" physicalAddress="16#0006_0000#" size="16#1000#" type="subject_crash_audit"/>
+  <memory caching="WB" name="microcode" physicalAddress="16#0007_0000#" size="16#1000#" type="kernel_microcode"/>                                         <memory caching="WB" name="microcode" physicalAddress="16#0007_0000#" size="16#1000#" type="kernel_microcode"/>
+                                                                                                                                                     >    <memory alignment="16#1000#" caching="WB" name="vtd_iq_1" size="16#1000#" type="kernel_vtd_iq">
+                                                                                                                                                     >     <fill pattern="16#00#"/>
+                                                                                                                                                     >    </memory>
+                                                                                                                                                     >    <memory alignment="16#1000#" caching="WB" name="vtd_iq_2" size="16#1000#" type="kernel_vtd_iq">
+                                                                                                                                                     >     <fill pattern="16#00#"/>
+                                                                                                                                                     >    </memory>
+ </memory>                                                                                                                                               </memory>
+ <deviceDomains>                                                                                                                                         <deviceDomains>
+--
+  </component>                                                                                                                                            </component>
+ </components>                                                                                                                                           </components>
+                                                                                                                                                     >   <kernel>
+                                                                                                                                                     >    <memory>
+                                                                                                                                                     >     <cpu id="0">
+                                                                                                                                                     >      <memory executable="false" logical="vtd_iq_1" physical="vtd_iq_1" virtualAddress="16#00d0_0000#" writable="true"/>
+                                                                                                                                                     >      <memory executable="false" logical="vtd_iq_2" physical="vtd_iq_2" virtualAddress="16#00d0_1000#" writable="true"/>
+                                                                                                                                                     >     </cpu>
+                                                                                                                                                     >     <cpu id="1"/>
+                                                                                                                                                     >    </memory>
+                                                                                                                                                     >    <devices/>
+                                                                                                                                                     >   </kernel>
+ <subjects>                                                                                                                                              <subjects>
+  <subject name="lnx">                                                                                                                                    <subject name="lnx">
