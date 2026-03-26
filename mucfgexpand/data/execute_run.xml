@@ -407,10 +407,10 @@
   <memory alignment="16#1000#" caching="WB" name="lnx_core_1|msrstore" size="16#1000#" type="kernel_msrstore">
    <file filename="lnx_core_1_msrstore" offset="none"/>
   </memory>
-  <memory alignment="16#1000#" caching="WB" name="kernel_0|pt" size="16#a000#" type="system_pt">
+  <memory alignment="16#1000#" caching="WB" name="kernel_0|pt" size="16#b000#" type="system_pt">
    <fill pattern="16#00#"/>
   </memory>
-  <memory alignment="16#1000#" caching="WB" name="kernel_1|pt" size="16#a000#" type="system_pt">
+  <memory alignment="16#1000#" caching="WB" name="kernel_1|pt" size="16#b000#" type="system_pt">
    <fill pattern="16#00#"/>
   </memory>
   <memory alignment="16#1000#" caching="WB" name="tau0|pt" size="16#7000#" type="system_pt">
@@ -532,7 +532,7 @@
     <memory executable="false" logical="scheduling_info_1" physical="scheduling_info_1" virtualAddress="16#00b0_0000#" writable="true"/>
     <memory executable="false" logical="scheduling_info_4" physical="scheduling_info_4" virtualAddress="16#00b0_3000#" writable="true"/>
     <memory executable="false" logical="crash_audit" physical="crash_audit" virtualAddress="16#0040_0000#" writable="true"/>
-    <memory executable="false" logical="microcode" physical="microcode" virtualAddress="16#00d0_0000#" writable="false"/>
+    <memory executable="false" logical="microcode" physical="microcode" virtualAddress="16#00e0_0000#" writable="false"/>
     <memory executable="false" logical="tau0_interface" physical="sys_interface" virtualAddress="16#003f_f000#" writable="false"/>
     <memory executable="false" logical="lnx|msrstore" physical="lnx|msrstore" virtualAddress="16#0090_1000#" writable="true"/>
    </cpu>
@@ -563,7 +563,7 @@
     <memory executable="false" logical="scheduling_info_3" physical="scheduling_info_3" virtualAddress="16#00b0_2000#" writable="true"/>
     <memory executable="false" logical="scheduling_info_5" physical="scheduling_info_5" virtualAddress="16#00b0_4000#" writable="true"/>
     <memory executable="false" logical="crash_audit" physical="crash_audit" virtualAddress="16#0040_0000#" writable="true"/>
-    <memory executable="false" logical="microcode" physical="microcode" virtualAddress="16#00d0_0000#" writable="false"/>
+    <memory executable="false" logical="microcode" physical="microcode" virtualAddress="16#00e0_0000#" writable="false"/>
     <memory executable="false" logical="subject2|msrstore" physical="subject2|msrstore" virtualAddress="16#0090_3000#" writable="true"/>
     <memory executable="false" logical="lnx_core_1|msrstore" physical="lnx_core_1|msrstore" virtualAddress="16#0090_4000#" writable="true"/>
    </cpu>
