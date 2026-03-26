@@ -835,6 +835,7 @@
    <xs:enumeration value="kernel_interface"/>
    <xs:enumeration value="kernel_msrstore"/>
    <xs:enumeration value="kernel_vmcs"/>
+   <xs:enumeration value="kernel_vtd_iq"/>
    <xs:enumeration value="subject"/>
    <xs:enumeration value="subject_info"/>
    <xs:enumeration value="subject_state"/>
