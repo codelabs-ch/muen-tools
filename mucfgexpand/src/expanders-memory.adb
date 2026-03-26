@@ -830,4 +830,44 @@ is
       end loop;
    end Add_VMXON_Regions;
 
+   -------------------------------------------------------------------------
+
+   procedure Add_VTd_IQ_Regions (Data : in out Muxml.XML_Data_Type)
+   is
+      IOMMUs : constant DOM.Core.Node_List
+        := McKae.XML.XPath.XIA.XPath_Query
+          (N     => Data.Doc,
+           XPath => "/system/hardware/devices/device[capabilities/"
+           & "capability/@name='iommu']");
+   begin
+      for I in 0 .. DOM.Core.Nodes.Length (List => IOMMUs) - 1 loop
+         declare
+            IOMMU_Node : constant DOM.Core.Node
+              := DOM.Core.Nodes.Item
+                (List  => IOMMUs,
+                 Index => I);
+            IOMMU_Name : constant String
+              := DOM.Core.Elements.Get_Attribute
+                (Elem => IOMMU_Node,
+                 Name => "name");
+            IQ_Name : constant String
+              := "vtd_iq_" & Ada.Strings.Fixed.Trim
+                (Source => Natural'Image (I + 1),
+                 Side   => Ada.Strings.Left);
+         begin
+            Mulog.Log (Msg => "Adding VT-d invalidation queue region '"
+                       & IQ_Name & "' for IOMMU '" & IOMMU_Name & "'");
+            Mutools.XML_Utils.Add_Memory_Region
+              (Policy       => Data,
+               Name         => IQ_Name,
+               Address      => "",
+               Size         => "16#1000#",
+               Caching      => "WB",
+               Alignment    => "16#1000#",
+               Memory_Type  => "kernel_vtd_iq",
+               Fill_Pattern => "16#00#");  --  Force placement in lower memory.
+         end;
+      end loop;
+   end Add_VTd_IQ_Regions;
+
 end Expanders.Memory;

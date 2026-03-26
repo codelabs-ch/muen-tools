@@ -300,6 +300,25 @@ package body Expanders.Memory.Test_Data.Tests is
 
 
 --  begin read only
+   procedure Test_Add_VTd_IQ_Regions (Gnattest_T : in out Test);
+   procedure Test_Add_VTd_IQ_Regions_5c6571 (Gnattest_T : in out Test) renames Test_Add_VTd_IQ_Regions;
+--  id:2.2/5c65713f9c008703/Add_VTd_IQ_Regions/1/0/
+   procedure Test_Add_VTd_IQ_Regions (Gnattest_T : in out Test) is
+--  end read only
+
+      pragma Unreferenced (Gnattest_T);
+
+   begin
+      Test_Utils.Expander.Run_Test
+        (Filename => "obj/memory_vtd_iq.xml",
+         Ref_Diff => "data/memory_vtd_iq.xml.diff",
+         Expander => Add_VTd_IQ_Regions'Access);
+--  begin read only
+   end Test_Add_VTd_IQ_Regions;
+--  end read only
+
+
+--  begin read only
    procedure Test_Add_Missing_Attributes (Gnattest_T : in out Test);
    procedure Test_Add_Missing_Attributes_8ead35 (Gnattest_T : in out Test) renames Test_Add_Missing_Attributes;
 --  id:2.2/8ead35ae70aec256/Add_Missing_Attributes/1/0/

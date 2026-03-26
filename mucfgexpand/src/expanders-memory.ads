@@ -63,6 +63,9 @@ is
    --  Add VMCS regions.
    procedure Add_VMCS_Regions (Data : in out Muxml.XML_Data_Type);
 
+   --  Add VT-d invalidation queue memory regions.
+   procedure Add_VTd_IQ_Regions (Data : in out Muxml.XML_Data_Type);
+
    --  Add alignment/type attribute with default value where missing.
    procedure Add_Missing_Attributes (Data : in out Muxml.XML_Data_Type);
 
