@@ -59,7 +59,7 @@ is
      (System, System_Vmxon, System_Iobm, System_Msrbm, System_Pt,
       System_Vtd_Root, System_Vtd_Context, System_Vtd_IR,
       Kernel, Kernel_Binary, Kernel_Fpu, Kernel_Interface, Kernel_Microcode,
-      Kernel_Msrstore, Kernel_Vmcs,
+      Kernel_Msrstore, Kernel_Vmcs, Kernel_Vtd_IQ,
       Subject, Subject_Info, Subject_Binary, Subject_Zeropage, Subject_Initrd,
       Subject_Channel, Subject_State, Subject_Timed_Event, Subject_Interrupts,
       Subject_Scheduling_Info, Subject_Bios, Subject_Acpi_Rsdp,
@@ -72,7 +72,7 @@ is
    subtype System_Memory is Memory_Kind range System .. System_Vtd_IR;
 
    --  Memory used by kernel resources.
-   subtype Kernel_Memory is Memory_Kind range Kernel .. Kernel_Vmcs;
+   subtype Kernel_Memory is Memory_Kind range Kernel .. Kernel_Vtd_IQ;
 
    --  Memory mappable by subjects.
    subtype Subject_Memory is Memory_Kind range Subject .. Subject_Devicetree;
