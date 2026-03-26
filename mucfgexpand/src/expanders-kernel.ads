@@ -60,4 +60,7 @@ is
    --  Add microcode mappings.
    procedure Add_Microcode_Mappings (Data : in out Muxml.XML_Data_Type);
 
+   --  Add VT-d invalidation queue mappings.
+   procedure Add_VTd_IQ_Mappings (Data : in out Muxml.XML_Data_Type);
+
 end Expanders.Kernel;

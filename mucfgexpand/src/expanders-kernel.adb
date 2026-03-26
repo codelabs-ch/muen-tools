@@ -1022,6 +1022,52 @@ is
 
    -------------------------------------------------------------------------
 
+   procedure Add_VTd_IQ_Mappings (Data : in out Muxml.XML_Data_Type)
+   is
+      use type Interfaces.Unsigned_64;
+
+      IOMMUs : constant DOM.Core.Node_List
+        := McKae.XML.XPath.XIA.XPath_Query
+          (N     => Data.Doc,
+           XPath => "/system/hardware/devices/device[capabilities/"
+           & "capability/@name='iommu']");
+      IOMMU_Count : constant Natural
+        := DOM.Core.Nodes.Length (List => IOMMUs);
+      Cur_Addr : Interfaces.Unsigned_64 := Config.Vtd_IQ_Virtual_Addr;
+   begin
+      declare
+         BSP_Node : constant DOM.Core.Node := Muxml.Utils.Get_Element
+           (Doc   => Data.Doc,
+            XPath => "/system/kernel/memory/cpu[@id='0']");
+      begin
+         Mulog.Log (Msg => "Adding" & IOMMU_Count'Img & " VT-d invalidation"
+                    & " queue mapping(s) on CPU 0");
+
+         for I in 0 .. IOMMU_Count - 1 loop
+            declare
+               IQ_Name : constant String
+                 := "vtd_iq_" & Ada.Strings.Fixed.Trim
+                   (Source => Natural'Image (I + 1),
+                    Side   => Ada.Strings.Left);
+            begin
+               Muxml.Utils.Append_Child
+                 (Node      => BSP_Node,
+                  New_Child => MX.Create_Virtual_Memory_Node
+                    (Policy        => Data,
+                     Logical_Name  => IQ_Name,
+                     Physical_Name => IQ_Name,
+                     Address       => Mutools.Utils.To_Hex
+                       (Number => Cur_Addr),
+                     Writable      => True,
+                     Executable    => False));
+               Cur_Addr := Cur_Addr + MC.Page_Size;
+            end;
+         end loop;
+      end;
+   end Add_VTd_IQ_Mappings;
+
+   -------------------------------------------------------------------------
+
    procedure Map_Tau0_Interface (Data : in out Muxml.XML_Data_Type)
    is
       BSP : constant DOM.Core.Node := Muxml.Utils.Get_Element
