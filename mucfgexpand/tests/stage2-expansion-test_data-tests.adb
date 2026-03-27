@@ -40,7 +40,7 @@ package body Stage2.Expansion.Test_Data.Tests is
  
     begin
       Register (Arch => Mutools.Types.X86_64);
-      Assert (Condition => Procs.Get_Count = 69,
+      Assert (Condition => Procs.Get_Count = 70,
               Message   => "Count mismatch(X86_64):" & Get_Count'Img);
       Procs.Clear;
 
