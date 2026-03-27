@@ -115,6 +115,11 @@ is
       Procs.Register (Process => Kernel.Add_Scheduling_Info_Mappings'Access);
       Procs.Register (Process => Kernel.Add_Crash_Audit_Mappings'Access);
       Procs.Register (Process => Kernel.Add_Microcode_Mappings'Access);
+
+      if Arch = Mutools.Types.X86_64 then
+         Procs.Register (Process => Kernel.Add_VTd_IQ_Mappings'Access);
+      end if;
+
       Procs.Register (Process => Kernel.Map_Tau0_Interface'Access);
       Procs.Register (Process => Kernel.Add_Devices'Access);
 
