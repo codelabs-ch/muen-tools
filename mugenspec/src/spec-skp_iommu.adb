@@ -55,6 +55,13 @@ is
       Count    :        Positive;
       NFR      :        Positive);
 
+   --  Generate per-IOMMU VT-d invalidation queue physical page frame numbers.
+   procedure Generate_Invalidation_Queue_Addresses
+     (Template    : in out Mutools.Templates.Template_Type;
+      IOMMUs      :        DOM.Core.Node_List;
+      Count       :        Positive;
+      Phys_Memory :        DOM.Core.Node_List);
+
    --  Generate IOMMU record types and representation clauses. The NFR parameter
    --  designates the number of supported fault recording registers.
    procedure Generate_IOMMU_Record_Types
@@ -206,6 +213,67 @@ is
                                      Write  => R.Write));
       end loop;
    end Generate_Body_Case_Statements;
+
+   -------------------------------------------------------------------------
+
+   procedure Generate_Invalidation_Queue_Addresses
+     (Template    : in out Mutools.Templates.Template_Type;
+      IOMMUs      :        DOM.Core.Node_List;
+      Count       :        Positive;
+      Phys_Memory :        DOM.Core.Node_List)
+   is
+      use type DOM.Core.Node;
+      use type Interfaces.Unsigned_64;
+
+      IQ_Address_Array_String : Unbounded_String;
+   begin
+      IQ_Address_Array_String := IQ_Address_Array_String
+        & Indent (N => 1) & "  := (" & ASCII.LF;
+
+      for I in 1 .. Count loop
+         declare
+            IOMMU : constant DOM.Core.Node
+              := DOM.Core.Nodes.Item
+                (List  => IOMMUs,
+                 Index => I - 1);
+            IOMMU_Name : constant String
+              := DOM.Core.Elements.Get_Attribute
+                (Elem => IOMMU,
+                 Name => "name");
+            IQ_Name : constant String
+              := "vtd_iq_" & Ada.Strings.Fixed.Trim
+                (Source => Natural'Image (I),
+                 Side   => Ada.Strings.Left);
+            Region : constant DOM.Core.Node
+              := Muxml.Utils.Get_Element
+                (Nodes     => Phys_Memory,
+                 Ref_Attr  => "name",
+                 Ref_Value => IQ_Name);
+            IQ_Address : constant Interfaces.Unsigned_64
+              := Interfaces.Unsigned_64'Value
+                (DOM.Core.Elements.Get_Attribute
+                   (Elem => Region,
+                    Name => "physicalAddress"));
+            IQ_Page : constant Interfaces.Unsigned_64
+              := IQ_Address / 2 ** 12;
+         begin
+            Mulog.Log (Msg => "Adding VT-d invalidation queue address for"
+                       & " IOMMU '" & IOMMU_Name & "'");
+            IQ_Address_Array_String := IQ_Address_Array_String
+              & Indent (N => 3) & Ada.Strings.Fixed.Trim
+                (Source => I'Img,
+                 Side   => Ada.Strings.Left)
+              & " => " & Mutools.Utils.To_Hex (Number => IQ_Page)
+              & (if I < Count then "," & ASCII.LF
+                 else ASCII.LF & Indent (N => 2) & "  );");
+         end;
+      end loop;
+
+      Mutools.Templates.Replace
+        (Template => Template,
+         Pattern  => "__iq_phys_pages__",
+         Content  => To_String (IQ_Address_Array_String));
+   end Generate_Invalidation_Queue_Addresses;
 
    -------------------------------------------------------------------------
 
@@ -735,6 +803,11 @@ is
            (Source => Natural'Image (Nfr_Val),
             Side   => Ada.Strings.Left));
 
+      Generate_Invalidation_Queue_Addresses
+        (Template    => Tmpl,
+         IOMMUs      => IOMMUs.Right,
+         Count       => IOMMU_Count,
+         Phys_Memory => Phys_Mem);
       Generate_Variable_Offsets_Sizes
         (Template => Tmpl,
          IOMMUs   => IOMMUs.Right,

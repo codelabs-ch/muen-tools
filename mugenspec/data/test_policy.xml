@@ -163,6 +163,8 @@
   <memory alignment="16#1000#" caching="WB" name="vtd_ir_table" physicalAddress="16#0030_1000#" size="16#1000#" type="system_vtd_ir">
    <file filename="vtd_ir_table" offset="none"/>
   </memory>
+  <memory alignment="16#1000#" caching="WB" name="vtd_iq_1" physicalAddress="16#0030_2000#" size="16#1000#" type="kernel_vtd_iq"/>
+  <memory alignment="16#1000#" caching="WB" name="vtd_iq_2" physicalAddress="16#0030_3000#" size="16#1000#" type="kernel_vtd_iq"/>
   <memory alignment="16#1000#" caching="UC" name="crash_audit" physicalAddress="16#ab00_0000#" size="16#1000#" type="subject_crash_audit"/>
   <memory alignment="16#1000#" caching="UC" name="subject3" physicalAddress="16#0040_0000#" size="16#0040_0000#" type="subject_binary">
    <file filename="subject3-bin" offset="none"/>

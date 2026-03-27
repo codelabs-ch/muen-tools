@@ -33,6 +33,15 @@ is
    --D Type defining range of active IOMMU devices.
    type IOMMU_Device_Range is range 1 .. 2;
 
+   --  IQA_REG.IQA holds address bits 63:12; this constant is therefore a
+   --  4 KiB page frame number, not the full physical address.
+   --D @Interface
+   --D Physical page frame number of the per-IOMMU VT-d invalidation queue.
+   IQ_Phys_Page_Frame : constant array (IOMMU_Device_Range) of SK.Bit_52_Type
+     := (
+         1 => 16#0302#,
+         2 => 16#0303#
+        );
    --  Registers
 
    --  Version register
