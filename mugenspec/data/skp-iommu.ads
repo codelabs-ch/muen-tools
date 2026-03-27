@@ -42,6 +42,12 @@ is
          1 => 16#0302#,
          2 => 16#0303#
         );
+
+   --D @Interface
+   --D Base virtual address of the consecutive per-IOMMU invalidation queue
+   --D mappings.
+   IQ_Virtual_Addr : constant SK.Word64 := 16#00d0_0000#;
+
    --  Registers
 
    --  Version register

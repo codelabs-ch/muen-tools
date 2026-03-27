@@ -39,6 +39,12 @@ is
    --D Physical page frame number of the per-IOMMU VT-d invalidation queue.
    IQ_Phys_Page_Frame : constant array (IOMMU_Device_Range) of SK.Bit_52_Type
 __iq_phys_pages__
+
+   --D @Interface
+   --D Base virtual address of the consecutive per-IOMMU invalidation queue
+   --D mappings.
+   IQ_Virtual_Addr : constant SK.Word64 := __iq_virtual_addr__;
+
    --  Registers
 
    --  Version register

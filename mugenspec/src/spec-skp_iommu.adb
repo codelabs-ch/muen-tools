@@ -754,6 +754,11 @@ is
         (List => IOMMUs.Right);
       IOMMU_PT_Levels : constant Mutools.XML_Utils.IOMMU_Paging_Level
         := Mutools.XML_Utils.Get_IOMMU_Paging_Levels (Data => Policy);
+      IQ_Virtual_Addr : constant String := Muxml.Utils.Get_Attribute
+        (Doc   => Policy.Doc,
+         XPath => "/system/kernel/memory/cpu[@id='0']/"
+         & "memory[@physical='vtd_iq_1']",
+         Name  => "virtualAddress");
       Nfr_Cap : constant String :=
         Muxml.Utils.Get_Element_Value
           (Doc   => DOM.Core.Nodes.Item
@@ -789,6 +794,11 @@ is
         (Template => Tmpl,
          Pattern  => "__ir_table_phys_addr__",
          Content  => Mutools.Utils.To_Hex (Number => IRT_Phys_Addr));
+
+      Mutools.Templates.Replace
+        (Template => Tmpl,
+         Pattern  => "__iq_virtual_addr__",
+         Content  => IQ_Virtual_Addr);
 
       Mutools.Templates.Replace
         (Template => Tmpl,
