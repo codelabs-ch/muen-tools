@@ -96,6 +96,7 @@ is
          Procs.Register (Process => Memory.Add_AP_Trampoline'Access);
          Procs.Register (Process => Memory.Add_VMXON_Regions'Access);
          Procs.Register (Process => Memory.Add_VMCS_Regions'Access);
+         Procs.Register (Process => Memory.Add_VTd_IQ_Regions'Access);
          Procs.Register (Process => Memory.Add_Subject_Bitmaps'Access);
       end if;
 
