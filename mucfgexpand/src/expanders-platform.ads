@@ -35,4 +35,8 @@ is
    --  specify any resources.
    procedure Add_Subject_Device_Resources (Data : in out Muxml.XML_Data_Type);
 
+   --  Apply the platform <mitigations> override to the hardware settings.
+   --  The source-level override node is removed after resolution.
+   procedure Resolve_Mitigations (Data : in out Muxml.XML_Data_Type);
+
 end Expanders.Platform;
