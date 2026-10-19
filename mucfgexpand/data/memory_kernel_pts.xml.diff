@@ -1,6 +1,6 @@
     <cpu apicId="0" cpuId="0"/>                                                                                                                             <cpu apicId="0" cpuId="0"/>
     <cpu apicId="2" cpuId="1"/>                                                                                                                             <cpu apicId="2" cpuId="1"/>
-     <mitigations>                                                                                                                                   |      <mitigations enable="true">
+     <mitigations enable="true">                                                                                                                     |      <mitigations enable="true">
       <mcu minRevision="16#14#"/>                                                                                                                    |       <mcu minRevision="16#14#"/>
       <archCapabilities>                                                                                                                             |       <archCapabilities>
        <require bit="RDCL_NO"/>                                                                                                                      |        <require bit="RDCL_NO"/>
