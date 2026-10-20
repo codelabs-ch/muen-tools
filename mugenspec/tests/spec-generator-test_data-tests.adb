@@ -50,6 +50,9 @@ package body Spec.Generator.Test_Data.Tests is
       Evts_Spec_H : constant String := "skp-events.ads";
       Evts_Spec_B : constant String := "skp-events.adb";
       Policy_GPR  : constant String := "policy.gpr";
+      Mitig_H     : constant String := "sk-mitigations.h";
+      Mitig_Spec  : constant String := "skp-mitigations.ads";
+      MCU_Spec    : constant String := "skp-mcu.ads";
 
       Policy     : Muxml.XML_Data_Type;
       Output_Dir : constant String := "obj/test-generator-write-specs/";
@@ -101,6 +104,15 @@ package body Spec.Generator.Test_Data.Tests is
       Assert (Condition => Ada.Directories.Exists
               (Name => Output_Dir & Policy_GPR),
               Message   => "Policy GPR missing");
+      Assert (Condition => Ada.Directories.Exists
+              (Name => Output_Dir & Mitig_H),
+              Message   => "Mitigation selection header missing");
+      Assert (Condition => Ada.Directories.Exists
+              (Name => Output_Dir & Mitig_Spec),
+              Message   => "Mitigation spec missing");
+      Assert (Condition => Ada.Directories.Exists
+              (Name => Output_Dir & MCU_Spec),
+              Message   => "MCU spec missing");
 
       Ada.Directories.Delete_Tree (Directory => Output_Dir);
 --  begin read only

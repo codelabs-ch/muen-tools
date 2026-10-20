@@ -27,6 +27,49 @@ is
 
    -------------------------------------------------------------------------
 
+   function Arch_Cap_Bit (Name : String) return Natural
+   is
+   begin
+      if Name = "RDCL_NO" then
+         return 0;
+      elsif Name = "IBRS_ALL" then
+         return 1;
+      elsif Name = "SKIP_L1DFL_VMENTRY" then
+         return 3;
+      elsif Name = "SSB_NO" then
+         return 4;
+      elsif Name = "MDS_NO" then
+         return 5;
+      elsif Name = "IF_PSCHANGE_MC_NO" then
+         return 6;
+      elsif Name = "TAA_NO" then
+         return 8;
+      elsif Name = "SBDR_SSDP_NO" then
+         return 13;
+      elsif Name = "FBSDP_NO" then
+         return 14;
+      elsif Name = "PSDP_NO" then
+         return 15;
+      elsif Name = "FB_CLEAR" then
+         return 17;
+      elsif Name = "BHI_NO" then
+         return 20;
+      elsif Name = "PBRSB_NO" then
+         return 24;
+      elsif Name = "GDS_CTRL" then
+         return 25;
+      elsif Name = "GDS_NO" then
+         return 26;
+      elsif Name = "RFDS_NO" then
+         return 27;
+      elsif Name = "RFDS_CLEAR" then
+         return 28;
+      end if;
+      raise Constraint_Error with "Unknown archCapabilities bit: " & Name;
+   end Arch_Cap_Bit;
+
+   -------------------------------------------------------------------------
+
    function Get_CPU_APIC_ID_Map
      (CPU_Nodes : DOM.Core.Node_List)
       return CPU_To_APIC_ID_Array
