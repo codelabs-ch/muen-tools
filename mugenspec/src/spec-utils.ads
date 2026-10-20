@@ -62,4 +62,9 @@ is
    --  update facilities in the kernel.
    function Requires_MCU (Policy : Muxml.XML_Data_Type) return Boolean;
 
+   --  Return the bit number of the given IA32_ARCH_CAPABILITIES bit name,
+   --  e.g. "RDCL_NO" to 0, see Intel SDM Vol. 4, "2.1 Architectural MSRs",
+   --  Table 2-2.
+   function Arch_Cap_Bit (Name : String) return Natural;
+
 end Spec.Utils;
