@@ -325,4 +325,21 @@ is
       return Num_Str (Pos + 1 .. Num_Str'Last);
    end To_Hex;
 
+   -------------------------------------------------------------------------
+
+   function To_Upper_Snake (Str : String) return String
+   is
+      use Ada.Strings.Unbounded;
+
+      Result : Unbounded_String;
+   begin
+      for I in Str'Range loop
+         if I > Str'First and then Str (I) in 'A' .. 'Z' then
+            Result := Result & "_";
+         end if;
+         Result := Result & Ada.Characters.Handling.To_Upper (Item => Str (I));
+      end loop;
+      return To_String (Result);
+   end To_Upper_Snake;
+
 end Mutools.Utils;
