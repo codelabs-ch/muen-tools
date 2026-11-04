@@ -16,7 +16,6 @@ with System.Assertions;
 --  end read only
 with Ada.Directories;
 with Ada.Strings.Fixed;
-with Muxml;
 with Muxml.Utils;
 with Test_Utils;
 --  begin read only
@@ -67,13 +66,40 @@ package body Spec.Skp_Mitigations.Test_Data.Tests is
          Assert
            (Condition => Ada.Strings.Fixed.Index
             (Source  => Content,
-             Pattern => "Arch_Cap_Mask     : constant := 16#0001#;") > 0,
+             Pattern => "Arch_Cap_Mask : constant := 16#0001#;") > 0,
             Message   => "Arch cap mask wrong or missing");
+      end;
+
+      --  Multiple required bits are ORed into the mask.
+
+      Muxml.Utils.Add_Child
+        (Parent     => Muxml.Utils.Get_Element
+           (Doc   => Policy.Doc,
+            XPath => "/system/hardware/processor/x86_64/mitigations/"
+              & "archCapabilities"),
+         Child_Name => "MDS_NO");
+      Muxml.Utils.Add_Child
+        (Parent     => Muxml.Utils.Get_Element
+           (Doc   => Policy.Doc,
+            XPath => "/system/hardware/processor/x86_64/mitigations/"
+              & "archCapabilities"),
+         Child_Name => "TAA_NO");
+      Muxml.Utils.Add_Child
+        (Parent     => Muxml.Utils.Get_Element
+           (Doc   => Policy.Doc,
+            XPath => "/system/hardware/processor/x86_64/mitigations/"
+              & "archCapabilities"),
+         Child_Name => "PSDP_NO");
+      Write (Output_Dir => Output_Dir,
+             Policy     => Policy);
+      declare
+         Content : constant String := Test_Utils.Read_File (Filename => Path);
+      begin
          Assert
            (Condition => Ada.Strings.Fixed.Index
             (Source  => Content,
-             Pattern => "Arch_Cap_Expected : constant := 16#0001#;") > 0,
-            Message   => "Arch cap expected wrong or missing");
+             Pattern => "Arch_Cap_Mask : constant := 16#8121#;") > 0,
+            Message   => "Multi-bit arch cap mask wrong or missing");
       end;
 
       --  A disabled mitigation policy does not emit the spec.
