@@ -19,7 +19,7 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 
-with DOM.Core.Documents.Local;
+with DOM.Core.Documents;
 with DOM.Core.Elements;
 with DOM.Core.Nodes;
 with DOM.Core.Append_Node;
@@ -296,7 +296,7 @@ is
    is
       use type DOM.Core.Node;
 
-      Cloned    : constant DOM.Core.Node := DOM.Core.Documents.Local.Clone_Node
+      Cloned    : constant DOM.Core.Node := DOM.Core.Nodes.Clone_Node
         (N    => New_Child,
          Deep => True);
       Node_Name : constant String := DOM.Core.Nodes.Node_Name (N => New_Child);
