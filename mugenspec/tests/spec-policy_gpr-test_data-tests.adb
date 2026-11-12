@@ -16,7 +16,6 @@ with System.Assertions;
 --  end read only
 with Ada.Directories;
 with Ada.Strings.Fixed;
-with Muxml;
 with Muxml.Utils;
 with Test_Utils;
 --  begin read only
@@ -57,6 +56,49 @@ package body Spec.Policy_Gpr.Test_Data.Tests is
               Message   => "Policy project file mismatch");
       Ada.Directories.Delete_File (Name => Policy_GPR);
 
+      --  The generated project follows the enabled mitigation leaves.
+
+      Muxml.Utils.Set_Attribute
+        (Doc   => Policy.Doc,
+         XPath => "/system/hardware/processor/x86_64/mitigations/vmEntry/"
+           & "verw",
+         Name  => "enable",
+         Value => "true");
+      Muxml.Utils.Set_Attribute
+        (Doc   => Policy.Doc,
+         XPath => "/system/hardware/processor/x86_64/mitigations/vmEntry/"
+           & "l1dFlush",
+         Name  => "enable",
+         Value => "true");
+      Muxml.Utils.Set_Attribute
+        (Doc   => Policy.Doc,
+         XPath => "/system/hardware/processor/x86_64/mitigations/vmExit/"
+           & "ibrsLegacy",
+         Name  => "enable",
+         Value => "true");
+      Write (Output_Dir => "obj",
+             Policy     => Policy);
+      declare
+         Content : constant String := Test_Utils.Read_File
+           (Filename => Policy_GPR);
+      begin
+         Assert (Condition =>
+                   Ada.Strings.Fixed.Index
+                     (Source  => Content,
+                      Pattern => "VM_Entry_Verw_Enabled      : Boolean := "
+                         & """True"";") > 0
+                   and then Ada.Strings.Fixed.Index
+                     (Source  => Content,
+                      Pattern => "VM_Entry_L1d_Flush_Enabled : Boolean := "
+                         & """True"";") > 0
+                   and then Ada.Strings.Fixed.Index
+                     (Source  => Content,
+                      Pattern => "VM_Exit_IbrsLegacy_Enabled : Boolean := "
+                         & """True"";") > 0,
+                 Message   => "Enabled policy does not set mitigation leaves");
+      end;
+      Ada.Directories.Delete_File (Name => Policy_GPR);
+
       --  A disabled mitigation policy disables all mitigation settings of the
       --  generated project file, regardless of the collected hardware
       --  settings.
@@ -95,6 +137,10 @@ package body Spec.Policy_Gpr.Test_Data.Tests is
                    and then Ada.Strings.Fixed.Index
                      (Source  => Content,
                       Pattern => "VM_Entry_L1d_Flush_Enabled : Boolean := "
+                         & """False"";") > 0
+                   and then Ada.Strings.Fixed.Index
+                     (Source  => Content,
+                      Pattern => "VM_Exit_IbrsLegacy_Enabled : Boolean := "
                          & """False"";") > 0,
                  Message   => "Disabled policy does not clear all mitigation "
                     & "settings");
