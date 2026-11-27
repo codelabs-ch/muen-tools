@@ -160,6 +160,51 @@ __body_read_global_status_case__
 
    -------------------------------------------------------------------------
 
+   function Read_Inv_Completion_Status
+     (Index : IOMMU_Device_Range)
+      return Reg_Inv_Completion_Status_Type
+   is
+      Value : Reg_Inv_Completion_Status_Type;
+   begin
+      case Index is
+__body_read_inv_completion_status_case__
+      end case;
+
+      return Value;
+   end Read_Inv_Completion_Status;
+
+   -------------------------------------------------------------------------
+
+   function Read_IQ_Error_Record
+     (Index : IOMMU_Device_Range)
+      return SK.Word64
+   is
+      Value : SK.Word64;
+   begin
+      case Index is
+__body_read_iq_error_record_case__
+      end case;
+
+      return Value;
+   end Read_IQ_Error_Record;
+
+   -------------------------------------------------------------------------
+
+   function Read_IQ_Head
+     (Index : IOMMU_Device_Range)
+      return Reg_IQ_Pointer_Type
+   is
+      Value : Reg_IQ_Pointer_Type;
+   begin
+      case Index is
+__body_read_iq_head_case__
+      end case;
+
+      return Value;
+   end Read_IQ_Head;
+
+   -------------------------------------------------------------------------
+
    function Read_IOTLB_Invalidate
      (Index : IOMMU_Device_Range)
       return Reg_IOTLB_Invalidate
@@ -272,6 +317,54 @@ __body_write_fault_status_case__
 __body_write_global_command_case__
       end case;
    end Write_Global_Command;
+
+   -------------------------------------------------------------------------
+
+   procedure Write_Inv_Completion_Status
+     (Index : IOMMU_Device_Range;
+      Value : Reg_Inv_Completion_Status_Type)
+   is
+   begin
+      case Index is
+__body_write_inv_completion_status_case__
+      end case;
+   end Write_Inv_Completion_Status;
+
+   -------------------------------------------------------------------------
+
+   procedure Write_Inv_Event_Control
+     (Index : IOMMU_Device_Range;
+      Value : Reg_Fault_Event_Control_Type)
+   is
+   begin
+      case Index is
+__body_write_inv_event_control_case__
+      end case;
+   end Write_Inv_Event_Control;
+
+   -------------------------------------------------------------------------
+
+   procedure Write_IQ_Address
+     (Index : IOMMU_Device_Range;
+      Value : Reg_IQ_Address_Type)
+   is
+   begin
+      case Index is
+__body_write_iq_address_case__
+      end case;
+   end Write_IQ_Address;
+
+   -------------------------------------------------------------------------
+
+   procedure Write_IQ_Tail
+     (Index : IOMMU_Device_Range;
+      Value : Reg_IQ_Pointer_Type)
+   is
+   begin
+      case Index is
+__body_write_iq_tail_case__
+      end case;
+   end Write_IQ_Tail;
 
    -------------------------------------------------------------------------
 

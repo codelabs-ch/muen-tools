@@ -169,6 +169,54 @@ is
 
    -------------------------------------------------------------------------
 
+   function Read_Inv_Completion_Status
+     (Index : IOMMU_Device_Range)
+      return Reg_Inv_Completion_Status_Type
+   is
+      Value : Reg_Inv_Completion_Status_Type;
+   begin
+      case Index is
+         when 1 => Value := IOMMUs.IOMMU_1.Common.Inv_Compl_Status;
+         when 2 => Value := IOMMUs.IOMMU_2.Common.Inv_Compl_Status;
+      end case;
+
+      return Value;
+   end Read_Inv_Completion_Status;
+
+   -------------------------------------------------------------------------
+
+   function Read_IQ_Error_Record
+     (Index : IOMMU_Device_Range)
+      return SK.Word64
+   is
+      Value : SK.Word64;
+   begin
+      case Index is
+         when 1 => Value := IOMMUs.IOMMU_1.Common.IQ_Error_Record;
+         when 2 => Value := IOMMUs.IOMMU_2.Common.IQ_Error_Record;
+      end case;
+
+      return Value;
+   end Read_IQ_Error_Record;
+
+   -------------------------------------------------------------------------
+
+   function Read_IQ_Head
+     (Index : IOMMU_Device_Range)
+      return Reg_IQ_Pointer_Type
+   is
+      Value : Reg_IQ_Pointer_Type;
+   begin
+      case Index is
+         when 1 => Value := IOMMUs.IOMMU_1.Common.IQ_Head;
+         when 2 => Value := IOMMUs.IOMMU_2.Common.IQ_Head;
+      end case;
+
+      return Value;
+   end Read_IQ_Head;
+
+   -------------------------------------------------------------------------
+
    function Read_IOTLB_Invalidate
      (Index : IOMMU_Device_Range)
       return Reg_IOTLB_Invalidate
@@ -290,6 +338,58 @@ is
          when 2 => IOMMUs.IOMMU_2.Common.Global_Command := Value;
       end case;
    end Write_Global_Command;
+
+   -------------------------------------------------------------------------
+
+   procedure Write_Inv_Completion_Status
+     (Index : IOMMU_Device_Range;
+      Value : Reg_Inv_Completion_Status_Type)
+   is
+   begin
+      case Index is
+         when 1 => IOMMUs.IOMMU_1.Common.Inv_Compl_Status := Value;
+         when 2 => IOMMUs.IOMMU_2.Common.Inv_Compl_Status := Value;
+      end case;
+   end Write_Inv_Completion_Status;
+
+   -------------------------------------------------------------------------
+
+   procedure Write_Inv_Event_Control
+     (Index : IOMMU_Device_Range;
+      Value : Reg_Fault_Event_Control_Type)
+   is
+   begin
+      case Index is
+         when 1 => IOMMUs.IOMMU_1.Common.Inv_Event_Control := Value;
+         when 2 => IOMMUs.IOMMU_2.Common.Inv_Event_Control := Value;
+      end case;
+   end Write_Inv_Event_Control;
+
+   -------------------------------------------------------------------------
+
+   procedure Write_IQ_Address
+     (Index : IOMMU_Device_Range;
+      Value : Reg_IQ_Address_Type)
+   is
+   begin
+      case Index is
+         when 1 => IOMMUs.IOMMU_1.Common.IQ_Address := Value;
+         when 2 => IOMMUs.IOMMU_2.Common.IQ_Address := Value;
+      end case;
+   end Write_IQ_Address;
+
+   -------------------------------------------------------------------------
+
+   procedure Write_IQ_Tail
+     (Index : IOMMU_Device_Range;
+      Value : Reg_IQ_Pointer_Type)
+   is
+   begin
+      case Index is
+         when 1 => IOMMUs.IOMMU_1.Common.IQ_Tail := Value;
+         when 2 => IOMMUs.IOMMU_2.Common.IQ_Tail := Value;
+      end case;
+   end Write_IQ_Tail;
 
    -------------------------------------------------------------------------
 

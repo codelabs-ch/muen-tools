@@ -337,6 +337,51 @@ is
       IRTA     at 0 range 12 .. 63;
    end record;
 
+   --  Invalidation Queue Head/Tail Register (QH/QT: descriptor index * 16)
+   type Reg_IQ_Pointer_Type is record
+      Reserved_1 : SK.Bit_4_Type;
+      Index      : SK.Bit_15_Type;
+      Reserved_2 : SK.Bit_Array (1 .. 45);
+   end record
+     with
+       Size => 64;
+
+   for Reg_IQ_Pointer_Type use record
+      Reserved_1 at 0 range  0 ..  3;
+      Index      at 0 range  4 .. 18;
+      Reserved_2 at 0 range 19 .. 63;
+   end record;
+
+   --  Invalidation Queue Address Register
+   type Reg_IQ_Address_Type is record
+      QS       : SK.Bit_3_Type;
+      Reserved : SK.Bit_Array (1 .. 8);
+      DW       : SK.Bit_Type;
+      IQA      : SK.Bit_52_Type;
+   end record
+     with
+       Size => 64;
+
+   for Reg_IQ_Address_Type use record
+      QS       at 0 range  0 ..  2;
+      Reserved at 0 range  3 .. 10;
+      DW       at 0 range 11 .. 11;
+      IQA      at 0 range 12 .. 63;
+   end record;
+
+   --  Invalidation Completion Status Register
+   type Reg_Inv_Completion_Status_Type is record
+      IWC      : SK.Bit_Type;
+      Reserved : SK.Bit_Array (1 .. 31);
+   end record
+     with
+       Size => 32;
+
+   for Reg_Inv_Completion_Status_Type use record
+      IWC      at 0 range 0 .. 0;
+      Reserved at 0 range 1 .. 31;
+   end record;
+
    --  IOTLB Invalidate Register (dynamic)
    type Reg_IOTLB_Invalidate is record
       Unused     : SK.Bit_Array (1 .. 57);
@@ -507,6 +552,40 @@ is
      (Index : IOMMU_Device_Range;
       Value : Reg_IRT_Address);
 
+   function Read_IQ_Head
+     (Index : IOMMU_Device_Range)
+      return Reg_IQ_Pointer_Type
+   with
+      Volatile_Function;
+
+   procedure Write_IQ_Tail
+     (Index : IOMMU_Device_Range;
+      Value : Reg_IQ_Pointer_Type);
+
+   procedure Write_IQ_Address
+     (Index : IOMMU_Device_Range;
+      Value : Reg_IQ_Address_Type);
+
+   function Read_Inv_Completion_Status
+     (Index : IOMMU_Device_Range)
+      return Reg_Inv_Completion_Status_Type
+   with
+      Volatile_Function;
+
+   procedure Write_Inv_Completion_Status
+     (Index : IOMMU_Device_Range;
+      Value : Reg_Inv_Completion_Status_Type);
+
+   procedure Write_Inv_Event_Control
+     (Index : IOMMU_Device_Range;
+      Value : Reg_Fault_Event_Control_Type);
+
+   function Read_IQ_Error_Record
+     (Index : IOMMU_Device_Range)
+      return SK.Word64
+   with
+      Volatile_Function;
+
    function Config_Get_IOTLB_Inv_Offset
      (Index : IOMMU_Device_Range)
       return SK.Word16;
@@ -571,7 +650,15 @@ private
       Fault_Event_Control : Reg_Fault_Event_Control_Type;
       Fault_Event_Data    : Reg_Fault_Event_Data_Type;
       Fault_Event_Address : Reg_Fault_Event_Address_Type;
-      Reserved_3          : SK.Bit_Array (1 .. 928);
+      Reserved_3          : SK.Bit_Array (1 .. 480);
+      IQ_Head             : Reg_IQ_Pointer_Type;
+      IQ_Tail             : Reg_IQ_Pointer_Type;
+      IQ_Address          : Reg_IQ_Address_Type;
+      Reserved_4          : SK.Bit_Array (1 .. 32);
+      Inv_Compl_Status    : Reg_Inv_Completion_Status_Type;
+      Inv_Event_Control   : Reg_Fault_Event_Control_Type;
+      Reserved_5          : SK.Bit_Array (1 .. 96);
+      IQ_Error_Record     : SK.Word64;
       IRT_Address         : Reg_IRT_Address;
    end record
      with
@@ -591,7 +678,15 @@ private
       Fault_Event_Control at 16#38# range 0 .. 31;
       Fault_Event_Data    at 16#3c# range 0 .. 31;
       Fault_Event_Address at 16#40# range 0 .. 31;
-      Reserved_3          at 16#44# range 0 .. 927;
+      Reserved_3          at 16#44# range 0 .. 479;
+      IQ_Head             at 16#80# range 0 .. 63;
+      IQ_Tail             at 16#88# range 0 .. 63;
+      IQ_Address          at 16#90# range 0 .. 63;
+      Reserved_4          at 16#98# range 0 .. 31;
+      Inv_Compl_Status    at 16#9c# range 0 .. 31;
+      Inv_Event_Control   at 16#a0# range 0 .. 31;
+      Reserved_5          at 16#a4# range 0 .. 95;
+      IQ_Error_Record     at 16#b0# range 0 .. 63;
       IRT_Address         at 16#b8# range 0 .. 63;
    end record;
 
