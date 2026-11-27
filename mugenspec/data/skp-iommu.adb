@@ -40,22 +40,6 @@ is
 
    -------------------------------------------------------------------------
 
-   function Read_Context_Command
-     (Index : IOMMU_Device_Range)
-      return Reg_Context_Command_Type
-   is
-      Value : Reg_Context_Command_Type;
-   begin
-      case Index is
-         when 1 => Value := IOMMUs.IOMMU_1.Common.Context_Command;
-         when 2 => Value := IOMMUs.IOMMU_2.Common.Context_Command;
-      end case;
-
-      return Value;
-   end Read_Context_Command;
-
-   -------------------------------------------------------------------------
-
    function Read_Extended_Capability
      (Index : IOMMU_Device_Range)
       return Reg_Extcapability_Type
@@ -230,19 +214,6 @@ is
 
       return Value;
    end Read_Version;
-
-   -------------------------------------------------------------------------
-
-   procedure Write_Context_Command
-     (Index : IOMMU_Device_Range;
-      Value : Reg_Context_Command_Type)
-   is
-   begin
-      case Index is
-         when 1 => IOMMUs.IOMMU_1.Common.Context_Command := Value;
-         when 2 => IOMMUs.IOMMU_2.Common.Context_Command := Value;
-      end case;
-   end Write_Context_Command;
 
    -------------------------------------------------------------------------
 

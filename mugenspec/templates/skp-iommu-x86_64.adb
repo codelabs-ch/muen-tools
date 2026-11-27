@@ -39,21 +39,6 @@ __body_read_capability_case__
 
    -------------------------------------------------------------------------
 
-   function Read_Context_Command
-     (Index : IOMMU_Device_Range)
-      return Reg_Context_Command_Type
-   is
-      Value : Reg_Context_Command_Type;
-   begin
-      case Index is
-__body_read_context_command_case__
-      end case;
-
-      return Value;
-   end Read_Context_Command;
-
-   -------------------------------------------------------------------------
-
    function Read_Extended_Capability
      (Index : IOMMU_Device_Range)
       return Reg_Extcapability_Type
@@ -217,18 +202,6 @@ __body_read_version_case__
 
       return Value;
    end Read_Version;
-
-   -------------------------------------------------------------------------
-
-   procedure Write_Context_Command
-     (Index : IOMMU_Device_Range;
-      Value : Reg_Context_Command_Type)
-   is
-   begin
-      case Index is
-__body_write_context_command_case__
-      end case;
-   end Write_Context_Command;
 
    -------------------------------------------------------------------------
 
