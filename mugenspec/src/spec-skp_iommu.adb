@@ -765,8 +765,7 @@ is
              (List  => IOMMUs.Right,
               Index => 0),
            XPath => "capabilities/capability[@name='nfr']");
-      Nfr_Val : constant Positive :=
-        (if Nfr_Cap = "" then 1 else Positive'Value (Nfr_Cap));
+      Nfr_Val : constant Positive := Positive'Value (Nfr_Cap);
       Tmpl : Mutools.Templates.Template_Type;
    begin
       Mulog.Log (Msg => "Writing IOMMU spec to '"
