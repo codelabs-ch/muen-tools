@@ -228,23 +228,6 @@ is
       TES      at 0 range 31 .. 31;
    end record;
 
-   --  Context Command Register
-   type Reg_Context_Command_Type is record
-      Unused : SK.Bit_Array (1 .. 59);
-      CAIG   : SK.Bit_2_Type;
-      CIRG   : SK.Bit_2_Type;
-      ICC    : SK.Bit_Type;
-   end record
-     with
-       Size => 64;
-
-   for Reg_Context_Command_Type use record
-      Unused at 0 range  0 .. 58;
-      CAIG   at 0 range 59 .. 60;
-      CIRG   at 0 range 61 .. 62;
-      ICC    at 0 range 63 .. 63;
-   end record;
-
    --  Fault Status Register
    type Reg_Fault_Status_Type is record
       PFO      : SK.Bit_Type;
@@ -457,16 +440,6 @@ is
      (Index : IOMMU_Device_Range;
       Value : Reg_Global_Command_Type);
 
-   function Read_Context_Command
-     (Index : IOMMU_Device_Range)
-      return Reg_Context_Command_Type
-   with
-      Volatile_Function;
-
-   procedure Write_Context_Command
-     (Index : IOMMU_Device_Range;
-      Value : Reg_Context_Command_Type);
-
    function Read_Fault_Recording
      (Index : IOMMU_Device_Range;
       FRI   : Fault_Recording_Index)
@@ -598,7 +571,7 @@ private
       Global_Command      : Reg_Global_Command_Type;
       Global_Status       : Reg_Global_Status_Type;
       Root_Table_Address  : SK.Word64;
-      Context_Command     : Reg_Context_Command_Type;
+      Reserved_Ctx_Cmd    : SK.Bit_Array (1 .. 64);
       Reserved_2          : SK.Word32;
       Fault_Status        : Reg_Fault_Status_Type;
       Fault_Event_Control : Reg_Fault_Event_Control_Type;
@@ -626,7 +599,7 @@ private
       Global_Command      at 16#18# range 0 .. 31;
       Global_Status       at 16#1c# range 0 .. 31;
       Root_Table_Address  at 16#20# range 0 .. 63;
-      Context_Command     at 16#28# range 0 .. 63;
+      Reserved_Ctx_Cmd    at 16#28# range 0 .. 63;
       Reserved_2          at 16#30# range 0 .. 31;
       Fault_Status        at 16#34# range 0 .. 31;
       Fault_Event_Control at 16#38# range 0 .. 31;
