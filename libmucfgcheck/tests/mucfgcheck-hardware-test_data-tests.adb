@@ -910,8 +910,9 @@ package body Mucfgcheck.Hardware.Test_Data.Tests is
 
       pragma Unreferenced (Gnattest_T);
 
-      Data : Muxml.XML_Data_Type;
-      Cap  : DOM.Core.Node;
+      Data  : Muxml.XML_Data_Type;
+      Cap   : DOM.Core.Node;
+      Cap_2 : DOM.Core.Node;
    begin
       Muxml.Parse (Data => Data,
                    Kind => Muxml.Format_B,
@@ -946,8 +947,76 @@ package body Mucfgcheck.Hardware.Test_Data.Tests is
       IOMMU_Cap_Register_Offsets (XML_Data => Data);
       Assert (Condition => Validation_Errors.Contains
               (Msg => "Capability 'fr_offset' of IOMMU 'iommu_1' not in "
-               & "allowed range 0 .. 16368"),
+               & "allowed range 192 .. 4080"),
               Message   => "Exception mismatch (2)");
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap,
+                                     Value => "512");
+
+      --  FRO below common register block.
+
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap,
+                                     Value => "128");
+      IOMMU_Cap_Register_Offsets (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "Capability 'fr_offset' of IOMMU 'iommu_1' not in "
+               & "allowed range 192 .. 4080"),
+              Message   => "Exception mismatch (3)");
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap,
+                                     Value => "512");
+
+      Cap_2 := Muxml.Utils.Get_Element
+        (Doc   => Data.Doc,
+         XPath => "/system/hardware/devices/device[@name='iommu_1']/"
+         & "capabilities/capability[@name='nfr']/text()");
+
+      --  NFR value not set.
+
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap_2,
+                                     Value => "");
+      IOMMU_Cap_Register_Offsets (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "Capability 'nfr' of IOMMU 'iommu_1' is not set"),
+              Message   => "Exception mismatch (4)");
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap_2,
+                                     Value => "8");
+
+      --  NFR value out of range.
+
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap_2,
+                                     Value => "257");
+      IOMMU_Cap_Register_Offsets (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "Capability 'nfr' of IOMMU 'iommu_1' not in "
+               & "allowed range 1 .. 256"),
+              Message   => "Exception mismatch (5)");
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap_2,
+                                     Value => "8");
+
+      --  NFR values differ between IOMMUs.
+
+      Cap_2 := Muxml.Utils.Get_Element
+        (Doc   => Data.Doc,
+         XPath => "/system/hardware/devices/device[@name='iommu_2']/"
+         & "capabilities/capability[@name='nfr']/text()");
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap_2,
+                                     Value => "16");
+      IOMMU_Cap_Register_Offsets (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "IOMMUs have differing NFR capability values:"
+               & " 8 /= 16"),
+              Message   => "Exception mismatch (6)");
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap_2,
+                                     Value => "8");
+
+      --  Fault recording registers extend past the 4K register page.
+
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap,
+                                     Value => "4080");
+      IOMMU_Cap_Register_Offsets (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "Capability 'fr_offset' of IOMMU 'iommu_1' with "
+               & "NFR 8 extends past the 4K register page"),
+              Message   => "Exception mismatch (7)");
       DOM.Core.Nodes.Set_Node_Value (N     => Cap,
                                      Value => "512");
 
@@ -964,7 +1033,7 @@ package body Mucfgcheck.Hardware.Test_Data.Tests is
       Assert (Condition => Validation_Errors.Contains
               (Msg => "Capability 'iotlb_invalidate_offset' of IOMMU 'iommu_1'"
                & " is not set"),
-              Message   => "Exception mismatch (3)");
+              Message   => "Exception mismatch (8)");
       DOM.Core.Nodes.Set_Node_Value (N     => Cap,
                                      Value => "264");
 
@@ -976,7 +1045,7 @@ package body Mucfgcheck.Hardware.Test_Data.Tests is
       Assert (Condition => Validation_Errors.Contains
               (Msg => "Capability 'iotlb_invalidate_offset' of IOMMU 'iommu_1'"
                & " not in allowed range 0 .. 16376"),
-              Message   => "Exception mismatch");
+              Message   => "Exception mismatch (9)");
       DOM.Core.Nodes.Set_Node_Value (N     => Cap,
                                      Value => "264");
 --  begin read only

@@ -477,16 +477,23 @@ is
 
    procedure IOMMU_Cap_Register_Offsets (XML_Data : Muxml.XML_Data_Type)
    is
+      --  Fault Register must not overlap common registers and exceed 4 KB.
+      type Fr_Offset_Range is range 16#c0# .. 16#ff0#;
+      --  See Intel VT-d Specification, "10.4.2 Capability Register"
+      type NFR_Range is range 1 .. 256;
+
       IOMMUs : constant DOM.Core.Node_List
         := McKae.XML.XPath.XIA.XPath_Query
           (N     => XML_Data.Doc,
            XPath => "/system/hardware/devices/device[capabilities/"
            & "capability/@name='iommu']");
+      Last_NFR : NFR_Range := NFR_Range'First;
+      NFR_Seen : Boolean := False;
    begin
       Mulog.Log (Msg => "Checking register offset capabilities for"
                  & DOM.Core.Nodes.Length (List => IOMMUs)'Img & " IOMMU(s)");
 
-      for I in 0 .. DOM.Core.Nodes.Length (IOMMUs) - 1 loop
+      for I in 0 .. DOM.Core.Nodes.Length (List => IOMMUs) - 1 loop
          declare
             use type DOM.Core.Node;
 
@@ -502,16 +509,22 @@ is
               := Muxml.Utils.Get_Element
                 (Doc   => IOMMU,
                  XPath => "capabilities/capability[@name='fr_offset']");
+            Nfr_Cap : constant DOM.Core.Node
+              := Muxml.Utils.Get_Element
+                (Doc   => IOMMU,
+                 XPath => "capabilities/capability[@name='nfr']");
             Iotlb_Inv_Cap : constant DOM.Core.Node
               := Muxml.Utils.Get_Element
                 (Doc   => IOMMU,
                  XPath => "capabilities/capability"
                  & "[@name='iotlb_invalidate_offset']");
 
-            type Fr_Offset_Range        is range 0 .. (2 ** 10 - 1) * 16;
             type Iotlb_Inv_Offset_Range is range 0 .. (2 ** 10 - 1) * 16 + 8;
 
-            Fr_Offset_Value_Unused        : Fr_Offset_Range;
+            Fr_Offset_Value        : Fr_Offset_Range := Fr_Offset_Range'First;
+            Fr_Offset_Valid        : Boolean := False;
+            NFR_Value              : NFR_Range := NFR_Range'First;
+            NFR_Valid              : Boolean := False;
             Iotlb_Inv_Offset_Value_Unused : Iotlb_Inv_Offset_Range;
          begin
             if Fro_Cap = null or else DOM.Core.Nodes.Node_Value
@@ -520,21 +533,67 @@ is
                Validation_Errors.Insert
                  (Msg => "Capability 'fr_offset' of IOMMU '"
                   & Name & "' is not set");
+            else
+               begin
+                  Fr_Offset_Value := Fr_Offset_Range'Value
+                    (DOM.Core.Nodes.Node_Value
+                       (N => DOM.Core.Nodes.First_Child (N => Fro_Cap)));
+                  Fr_Offset_Valid := True;
+
+               exception
+                  when others =>
+                     Validation_Errors.Insert
+                       (Msg => "Capability 'fr_offset' of "
+                        & "IOMMU '" & Name & "' not in allowed range"
+                        & Fr_Offset_Range'First'Img & " .."
+                        & Fr_Offset_Range'Last'Img);
+               end;
             end if;
 
-            begin
-               Fr_Offset_Value_Unused := Fr_Offset_Range'Value
-                 (DOM.Core.Nodes.Node_Value
-                    (N => DOM.Core.Nodes.First_Child (N => Fro_Cap)));
+            if Nfr_Cap = null or else DOM.Core.Nodes.Node_Value
+              (N => DOM.Core.Nodes.First_Child (N => Nfr_Cap))'Length = 0
+            then
+               Validation_Errors.Insert
+                 (Msg => "Capability 'nfr' of IOMMU '"
+                  & Name & "' is not set");
+            else
+               begin
+                  NFR_Value := NFR_Range'Value
+                    (DOM.Core.Nodes.Node_Value
+                       (N => DOM.Core.Nodes.First_Child (N => Nfr_Cap)));
+                  NFR_Valid := True;
 
-            exception
-               when others =>
+               exception
+                  when others =>
+                     Validation_Errors.Insert
+                       (Msg => "Capability 'nfr' of IOMMU '"
+                        & Name & "' not in allowed range"
+                        & NFR_Range'First'Img & " .."
+                        & NFR_Range'Last'Img);
+               end;
+            end if;
+
+            if NFR_Valid then
+               if not NFR_Seen then
+                  Last_NFR := NFR_Value;
+                  NFR_Seen := True;
+               elsif Last_NFR /= NFR_Value then
                   Validation_Errors.Insert
-                    (Msg => "Capability 'fr_offset' of "
-                     & "IOMMU '" & Name & "' not in allowed range"
-                     & Fr_Offset_Range'First'Img & " .."
-                     & Fr_Offset_Range'Last'Img);
-            end;
+                    (Msg => "IOMMUs have differing NFR capability values:"
+                     & Last_NFR'Img & " /=" & NFR_Value'Img);
+               end if;
+            end if;
+
+            if Fr_Offset_Valid and NFR_Valid then
+               if Natural (Fr_Offset_Value) + Natural (NFR_Value) * 16
+                 > Mutools.Constants.Page_Size
+               then
+                  Validation_Errors.Insert
+                    (Msg => "Capability 'fr_offset' of IOMMU '" & Name
+                     & "' with NFR" & NFR_Value'Img
+                     & " extends past the 4K register page");
+               end if;
+            end if;
 
             if Iotlb_Inv_Cap = null or else DOM.Core.Nodes.Node_Value
               (N => DOM.Core.Nodes.First_Child (N => Iotlb_Inv_Cap))'Length = 0
