@@ -576,6 +576,12 @@ is
                end if;
             end if;
 
+            if Fr_Offset_Valid and then Fr_Offset_Value mod 16 /= 0 then
+               Validation_Errors.Insert
+                 (Msg => "Capability 'fr_offset' of IOMMU '" & Name
+                  & "' is not 16-byte aligned");
+            end if;
+
             if Fr_Offset_Valid and NFR_Valid then
                if Natural (Fr_Offset_Value) + Natural (NFR_Value) * 16
                  > Mutools.Constants.Page_Size
