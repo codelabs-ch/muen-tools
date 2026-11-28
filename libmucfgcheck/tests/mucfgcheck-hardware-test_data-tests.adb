@@ -1017,6 +1017,19 @@ package body Mucfgcheck.Hardware.Test_Data.Tests is
               (Msg => "Capability 'fr_offset' of IOMMU 'iommu_1' with "
                & "NFR 8 extends past the 4K register page"),
               Message   => "Exception mismatch (7)");
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap,
+                                     Value => "512");
+
+      --  FRO value 514 is not 16-byte aligned.
+
+      Validation_Errors.Clear;
+      DOM.Core.Nodes.Set_Node_Value (N     => Cap,
+                                     Value => "514");
+      IOMMU_Cap_Register_Offsets (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "Capability 'fr_offset' of IOMMU 'iommu_1' is not "
+               & "16-byte aligned"),
+              Message   => "Exception mismatch (8)");
 --  begin read only
    end Test_IOMMU_Cap_Register_Offsets;
 --  end read only

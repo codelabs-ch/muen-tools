@@ -65,7 +65,7 @@
     <memory caching="UC" name="mmio" physicalAddress="16#fed9_1000#" size="16#1000#"/>
     <capabilities>
      <capability name="iommu"/>
-     <capability name="fr_offset">514</capability>
+     <capability name="fr_offset">528</capability>
      <capability name="nfr">8</capability>
     </capabilities>
    </device>

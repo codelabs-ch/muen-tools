@@ -537,7 +537,7 @@ is
 private
 
    FR_Offset_1 : constant := 512;
-   FR_Offset_2 : constant := 514;
+   FR_Offset_2 : constant := 528;
 
    FR_Offsets : constant array (IOMMU_Device_Range) of SK.Word16
      := (
@@ -546,7 +546,7 @@ private
         );
 
    IOMMU_1_Type_Size : constant :=  5120;
-   IOMMU_2_Type_Size : constant :=  5136;
+   IOMMU_2_Type_Size : constant :=  5248;
 
    function Config_Get_FR_Offset
      (Index : IOMMU_Device_Range)

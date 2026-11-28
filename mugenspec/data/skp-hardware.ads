@@ -13,7 +13,7 @@ is
    Iommu_1_Fr_Offset : constant := 16#0200#;
    Iommu_1_Nfr : constant := 16#0008#;
    Iommu_2_Mmio : constant := 16#001f_e000#;
-   Iommu_2_Fr_Offset : constant := 16#0202#;
+   Iommu_2_Fr_Offset : constant := 16#0210#;
    Iommu_2_Nfr : constant := 16#0008#;
    System_Board_Reset_Port : constant := 16#0cf9#;
    System_Board_Pm1a_Cnt_Slp_Typ : constant := 16#1c00#;
