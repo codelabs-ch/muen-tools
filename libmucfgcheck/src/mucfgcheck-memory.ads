@@ -252,4 +252,8 @@ is
    --D IOMMU.
    procedure Kernel_VTd_IQ_Region_Presence (XML_Data : Muxml.XML_Data_Type);
 
+   --D @Item List => validators_mem
+   --D Validate size of VT-d invalidation queue memory regions.
+   procedure Kernel_VTd_IQ_Region_Size (XML_Data : Muxml.XML_Data_Type);
+
 end Mucfgcheck.Memory;

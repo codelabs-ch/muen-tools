@@ -2512,6 +2512,43 @@ package body Mucfgcheck.Memory.Test_Data.Tests is
    end Test_Kernel_VTd_IQ_Region_Presence;
 --  end read only
 
+
+--  begin read only
+   procedure Test_Kernel_VTd_IQ_Region_Size (Gnattest_T : in out Test);
+   procedure Test_Kernel_VTd_IQ_Region_Size_652786 (Gnattest_T : in out Test) renames Test_Kernel_VTd_IQ_Region_Size;
+--  id:2.2/65278679e1c81d26/Kernel_VTd_IQ_Region_Size/1/0/
+   procedure Test_Kernel_VTd_IQ_Region_Size (Gnattest_T : in out Test) is
+--  end read only
+
+      pragma Unreferenced (Gnattest_T);
+
+      Data : Muxml.XML_Data_Type;
+   begin
+      Muxml.Parse (Data => Data,
+                   Kind => Muxml.Format_B,
+                   File => "data/test_policy.xml");
+
+      --  Positive test, must not raise an exception.
+
+      Kernel_VTd_IQ_Region_Size (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Is_Empty,
+              Message   => "Unexpected error in positive test");
+
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/memory/memory[@name='vtd_iq_1']",
+         Name  => "size",
+         Value => "16#2000#");
+
+      Kernel_VTd_IQ_Region_Size (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "Attribute 'size => 16#2000#' of 'vtd_iq_1' VT-d"
+               & " invalidation queue memory element not 4K"),
+              Message   => "Exception mismatch");
+--  begin read only
+   end Test_Kernel_VTd_IQ_Region_Size;
+--  end read only
+
 --  begin read only
 --  id:2.2/02/
 --
