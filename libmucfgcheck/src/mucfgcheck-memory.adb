@@ -788,6 +788,136 @@ is
 
    -------------------------------------------------------------------------
 
+   procedure Kernel_VTd_IQ_Mapping (XML_Data : Muxml.XML_Data_Type)
+   is
+      use type DOM.Core.Node;
+
+      IOMMUs      : constant DOM.Core.Node_List
+        := XPath_Query
+          (N     => XML_Data.Doc,
+           XPath => "/system/hardware/devices/device[capabilities/"
+           & "capability/@name='iommu']");
+      IOMMU_Count : constant Natural
+        := DOM.Core.Nodes.Length (List => IOMMUs);
+      Phys_IQ_Mem : constant DOM.Core.Node_List
+        := XPath_Query
+          (N     => XML_Data.Doc,
+           XPath => "/system/memory/memory[@type='kernel_vtd_iq']");
+      Virt_Nodes  : constant DOM.Core.Node_List
+        := XPath_Query
+          (N     => XML_Data.Doc,
+           XPath => "/system/kernel/memory/cpu/memory[@physical]");
+      Base_Addr   : Interfaces.Unsigned_64 := 0;
+   begin
+      Mulog.Log (Msg => "Checking VT-d invalidation queue mappings for"
+                 & IOMMU_Count'Img & " IOMMU(s)");
+
+      for I in 1 .. IOMMU_Count loop
+         declare
+            IQ_Name : constant String
+              := "vtd_iq_" & Ada.Strings.Fixed.Trim
+                (Source => Natural'Image (I),
+                 Side   => Ada.Strings.Left);
+            Region : constant DOM.Core.Node
+              := Muxml.Utils.Get_Element
+                (Nodes     => Phys_IQ_Mem,
+                 Ref_Attr  => "name",
+                 Ref_Value => IQ_Name);
+            Mappings : constant DOM.Core.Node_List
+              := Muxml.Utils.Get_Elements
+                (Nodes     => Virt_Nodes,
+                 Ref_Attr  => "physical",
+                 Ref_Value => IQ_Name);
+            Map_Count : constant Natural
+              := DOM.Core.Nodes.Length (List => Mappings);
+         begin
+            if Region /= null and then
+              DOM.Core.Elements.Get_Attribute
+                (Elem => Region,
+                 Name => "caching") /= "WB"
+            then
+               Validation_Errors.Insert
+                 (Msg => "VT-d invalidation queue memory region '" & IQ_Name
+                  & "' is not write-back (WB)");
+            end if;
+
+            if Map_Count /= 1 then
+               Validation_Errors.Insert
+                 (Msg => "VT-d invalidation queue memory region '" & IQ_Name
+                  & "' must be mapped exactly once but is mapped"
+                  & Map_Count'Img & " times");
+            else
+               declare
+                  Mapping : constant DOM.Core.Node
+                    := DOM.Core.Nodes.Item
+                      (List  => Mappings,
+                       Index => 0);
+                  CPU : constant DOM.Core.Node
+                    := Muxml.Utils.Ancestor_Node
+                      (Node  => Mapping,
+                       Level => 1);
+                  CPU_ID : constant String
+                    := DOM.Core.Elements.Get_Attribute
+                      (Elem => CPU,
+                       Name => "id");
+                  Virt_Addr : constant Interfaces.Unsigned_64
+                    := Interfaces.Unsigned_64'Value
+                      (DOM.Core.Elements.Get_Attribute
+                         (Elem => Mapping,
+                          Name => "virtualAddress"));
+                  Writable : constant String
+                    := DOM.Core.Elements.Get_Attribute
+                      (Elem => Mapping,
+                       Name => "writable");
+                  Executable : constant String
+                    := DOM.Core.Elements.Get_Attribute
+                      (Elem => Mapping,
+                       Name => "executable");
+               begin
+                  if CPU_ID /= "0" then
+                     Validation_Errors.Insert
+                       (Msg => "VT-d invalidation queue memory region '"
+                        & IQ_Name & "' is not mapped by the BSP kernel");
+                  end if;
+
+                  if Writable /= "true" then
+                     Validation_Errors.Insert
+                       (Msg => "VT-d invalidation queue memory region '"
+                        & IQ_Name & "' mapping is not writable");
+                  end if;
+
+                  if Executable /= "false" then
+                     Validation_Errors.Insert
+                       (Msg => "VT-d invalidation queue memory region '"
+                        & IQ_Name & "' mapping is executable");
+                  end if;
+
+                  if Virt_Addr mod Mutools.Constants.Page_Size /= 0 then
+                     Validation_Errors.Insert
+                       (Msg => "VT-d invalidation queue memory region '"
+                        & IQ_Name & "' mapping is not page-aligned");
+                  end if;
+
+                  if I = 1 then
+                     Base_Addr := Virt_Addr;
+                  elsif Base_Addr /= 0
+                    and then Virt_Addr /= Base_Addr
+                      + Interfaces.Unsigned_64 (I - 1)
+                      * Mutools.Constants.Page_Size
+                  then
+                     Validation_Errors.Insert
+                       (Msg => "VT-d invalidation queue memory region '"
+                        & IQ_Name & "' mapping is not at the expected"
+                        & " consecutive virtual address");
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+   end Kernel_VTd_IQ_Mapping;
+
+   -------------------------------------------------------------------------
+
    procedure Kernel_VTd_IQ_Region_Presence (XML_Data : Muxml.XML_Data_Type)
    is
       use type DOM.Core.Node;
