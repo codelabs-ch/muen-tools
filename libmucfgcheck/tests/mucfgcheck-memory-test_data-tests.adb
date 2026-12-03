@@ -2460,6 +2460,59 @@ package body Mucfgcheck.Memory.Test_Data.Tests is
 --  end read only
 
 --  begin read only
+   procedure Test_Kernel_VTd_IQ_Region_Presence (Gnattest_T : in out Test);
+   procedure Test_Kernel_VTd_IQ_Region_Presence_8ba690 (Gnattest_T : in out Test) renames Test_Kernel_VTd_IQ_Region_Presence;
+--  id:2.2/8ba690bf9156dfbd/Kernel_VTd_IQ_Region_Presence/1/0/
+   procedure Test_Kernel_VTd_IQ_Region_Presence (Gnattest_T : in out Test) is
+--  end read only
+
+      pragma Unreferenced (Gnattest_T);
+
+      Data : Muxml.XML_Data_Type;
+   begin
+      Muxml.Parse (Data => Data,
+                   Kind => Muxml.Format_B,
+                   File => "data/test_policy.xml");
+
+      --  Positive test, must not raise an exception.
+
+      Kernel_VTd_IQ_Region_Presence (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Is_Empty,
+              Message   => "Unexpected error in positive test");
+
+      --  Missing region.
+
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/memory/memory[@name='vtd_iq_2']",
+         Name  => "name",
+         Value => "vtd_iq_unknown");
+
+      Kernel_VTd_IQ_Region_Presence (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "VT-d invalidation queue memory region 'vtd_iq_2'"
+               & " not found"),
+              Message   => "Exception mismatch (1)");
+
+      --  Unexpected number of regions.
+
+      Validation_Errors.Clear;
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/memory/memory[@name='vtd_iq_unknown']",
+         Name  => "type",
+         Value => "kernel_vmcs");
+
+      Kernel_VTd_IQ_Region_Presence (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "Expected 2 VT-d invalidation queue memory region(s)"
+               & " but found 1"),
+              Message   => "Exception mismatch (2)");
+--  begin read only
+   end Test_Kernel_VTd_IQ_Region_Presence;
+--  end read only
+
+--  begin read only
 --  id:2.2/02/
 --
 --  This section can be used to add elaboration code for the global state.

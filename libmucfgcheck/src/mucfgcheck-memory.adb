@@ -788,6 +788,56 @@ is
 
    -------------------------------------------------------------------------
 
+   procedure Kernel_VTd_IQ_Region_Presence (XML_Data : Muxml.XML_Data_Type)
+   is
+      use type DOM.Core.Node;
+
+      IOMMUs : constant DOM.Core.Node_List
+        := XPath_Query
+          (N     => XML_Data.Doc,
+           XPath => "/system/hardware/devices/device[capabilities/"
+           & "capability/@name='iommu']");
+      IOMMU_Count : constant Natural
+        := DOM.Core.Nodes.Length (List => IOMMUs);
+      Regions : constant DOM.Core.Node_List
+        := XPath_Query
+          (N     => XML_Data.Doc,
+           XPath => "/system/memory/memory[@type='kernel_vtd_iq']");
+      Region_Count : constant Natural
+        := DOM.Core.Nodes.Length (List => Regions);
+   begin
+      Mulog.Log (Msg => "Checking presence of" & IOMMU_Count'Img
+                 & " VT-d invalidation queue memory region(s)");
+
+      if Region_Count /= IOMMU_Count then
+         Validation_Errors.Insert
+           (Msg => "Expected" & IOMMU_Count'Img
+            & " VT-d invalidation queue memory region(s) but found"
+            & Region_Count'Img);
+      end if;
+
+      for I in 1 .. IOMMU_Count loop
+         declare
+            IQ_Name : constant String
+              := "vtd_iq_" & Ada.Strings.Fixed.Trim
+                (Source => Natural'Image (I),
+                 Side   => Ada.Strings.Left);
+         begin
+            if Muxml.Utils.Get_Element
+              (Nodes     => Regions,
+               Ref_Attr  => "name",
+               Ref_Value => IQ_Name) = null
+            then
+               Validation_Errors.Insert
+                 (Msg => "VT-d invalidation queue memory region '"
+                  & IQ_Name & "' not found");
+            end if;
+         end;
+      end loop;
+   end Kernel_VTd_IQ_Region_Presence;
+
+   -------------------------------------------------------------------------
+
    procedure Microcode_Region_Count (XML_Data : Muxml.XML_Data_Type)
    is
       Nodes : constant DOM.Core.Node_List
