@@ -256,4 +256,10 @@ is
    --D Validate size of VT-d invalidation queue memory regions.
    procedure Kernel_VTd_IQ_Region_Size (XML_Data : Muxml.XML_Data_Type);
 
+   --D @Item List => validators_mem
+   --D Validate that each VT-d invalidation queue memory region is mapped by
+   --D the BSP kernel at consecutive, page-aligned virtual addresses and that
+   --D no aliases exist.
+   procedure Kernel_VTd_IQ_Mapping (XML_Data : Muxml.XML_Data_Type);
+
 end Mucfgcheck.Memory;

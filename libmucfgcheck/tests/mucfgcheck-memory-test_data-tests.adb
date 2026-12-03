@@ -2549,6 +2549,113 @@ package body Mucfgcheck.Memory.Test_Data.Tests is
    end Test_Kernel_VTd_IQ_Region_Size;
 --  end read only
 
+
+--  begin read only
+   procedure Test_Kernel_VTd_IQ_Mapping (Gnattest_T : in out Test);
+   procedure Test_Kernel_VTd_IQ_Mapping_f90c32 (Gnattest_T : in out Test) renames Test_Kernel_VTd_IQ_Mapping;
+--  id:2.2/f90c32a55c4fcc95/Kernel_VTd_IQ_Mapping/1/0/
+   procedure Test_Kernel_VTd_IQ_Mapping (Gnattest_T : in out Test) is
+--  end read only
+
+      pragma Unreferenced (Gnattest_T);
+
+      Data : Muxml.XML_Data_Type;
+   begin
+      Muxml.Parse (Data => Data,
+                   Kind => Muxml.Format_B,
+                   File => "data/test_policy.xml");
+
+      --  Positive test, must not raise an exception.
+
+      Kernel_VTd_IQ_Mapping (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Is_Empty,
+              Message   => "Unexpected error in positive test");
+
+      --  Mapping is not at expected consecutive address.
+
+      Validation_Errors.Clear;
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/kernel/memory/cpu[@id='0']/"
+         & "memory[@physical='vtd_iq_2']",
+         Name  => "virtualAddress",
+         Value => "16#00d0_2000#");
+
+      Kernel_VTd_IQ_Mapping (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "VT-d invalidation queue memory region 'vtd_iq_2'"
+               & " mapping is not at the expected consecutive virtual"
+               & " address"),
+              Message   => "Exception mismatch (1)");
+
+      --  Mapping is not writable.
+
+      Validation_Errors.Clear;
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/kernel/memory/cpu[@id='0']/"
+         & "memory[@physical='vtd_iq_2']",
+         Name  => "virtualAddress",
+         Value => "16#00d0_1000#");
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/kernel/memory/cpu[@id='0']/"
+         & "memory[@physical='vtd_iq_2']",
+         Name  => "writable",
+         Value => "false");
+
+      Kernel_VTd_IQ_Mapping (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "VT-d invalidation queue memory region 'vtd_iq_2'"
+               & " mapping is not writable"),
+              Message   => "Exception mismatch (2)");
+
+      --  Mapping is executable.
+
+      Validation_Errors.Clear;
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/kernel/memory/cpu[@id='0']/"
+         & "memory[@physical='vtd_iq_2']",
+         Name  => "writable",
+         Value => "true");
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/kernel/memory/cpu[@id='0']/"
+         & "memory[@physical='vtd_iq_2']",
+         Name  => "executable",
+         Value => "true");
+
+      Kernel_VTd_IQ_Mapping (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "VT-d invalidation queue memory region 'vtd_iq_2'"
+               & " mapping is executable"),
+              Message   => "Exception mismatch (3)");
+
+      --  Region is not write-back.
+
+      Validation_Errors.Clear;
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/kernel/memory/cpu[@id='0']/"
+         & "memory[@physical='vtd_iq_2']",
+         Name  => "executable",
+         Value => "false");
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/memory/memory[@name='vtd_iq_2']",
+         Name  => "caching",
+         Value => "UC");
+
+      Kernel_VTd_IQ_Mapping (XML_Data => Data);
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => "VT-d invalidation queue memory region 'vtd_iq_2'"
+               & " is not write-back (WB)"),
+              Message   => "Exception mismatch (4)");
+--  begin read only
+   end Test_Kernel_VTd_IQ_Mapping;
+--  end read only
+
 --  begin read only
 --  id:2.2/02/
 --
