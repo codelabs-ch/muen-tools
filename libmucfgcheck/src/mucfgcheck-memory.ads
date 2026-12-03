@@ -247,4 +247,9 @@ is
    --D Validate that a VT-d interrupt remapping table region exists.
    procedure VTd_IRT_Region_Presence (XML_Data : Muxml.XML_Data_Type);
 
+   --D @Item List => validators_mem
+   --D Validate that a VT-d invalidation queue memory region exists for each
+   --D IOMMU.
+   procedure Kernel_VTd_IQ_Region_Presence (XML_Data : Muxml.XML_Data_Type);
+
 end Mucfgcheck.Memory;
