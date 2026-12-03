@@ -838,6 +838,25 @@ is
 
    -------------------------------------------------------------------------
 
+   procedure Kernel_VTd_IQ_Region_Size (XML_Data : Muxml.XML_Data_Type)
+   is
+      Nodes : constant DOM.Core.Node_List
+        := XPath_Query
+          (N     => XML_Data.Doc,
+           XPath => "/system/memory/memory[@type='kernel_vtd_iq']");
+   begin
+      Check_Attribute
+        (Nodes     => Nodes,
+         Node_Type => "VT-d invalidation queue memory",
+         Attr      => "size",
+         Name_Attr => "name",
+         Test      => Equals'Access,
+         B         => Mutools.Constants.Page_Size,
+         Error_Msg => "not 4K");
+   end Kernel_VTd_IQ_Region_Size;
+
+   -------------------------------------------------------------------------
+
    procedure Microcode_Region_Count (XML_Data : Muxml.XML_Data_Type)
    is
       Nodes : constant DOM.Core.Node_List
