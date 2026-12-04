@@ -155,82 +155,75 @@ is
                    Variable => U ("Global_Status"),
                    Common   => True,
                    Write    => False),
-            10 => (Replace  => U ("__body_read_iotlb_invalidate_case__"),
-                   Variable => U ("IOTLB_Invalidate"),
-                   Common   => False,
-                   Write    => False),
-            11 => (Replace  => U ("__body_read_version_case__"),
+            10 => (Replace  => U ("__body_read_version_case__"),
                    Variable => U ("Version"),
                    Common   => True,
                    Write    => False),
-            12 => (Replace  => U ("__body_write_context_command_case__"),
+            11 => (Replace  => U ("__body_write_context_command_case__"),
                    Variable => U ("Context_Command"),
                    Common   => True,
                    Write    => True),
-            13 => (Replace  => U ("__body_write_fault_event_address_case__"),
+            12 => (Replace  => U ("__body_write_fault_event_address_case__"),
                    Variable => U ("Fault_Event_Address"),
                    Common   => True,
                    Write    => True),
-            14 => (Replace  => U ("__body_write_fault_event_control_case__"),
+            13 => (Replace  => U ("__body_write_fault_event_control_case__"),
                    Variable => U ("Fault_Event_Control"),
                    Common   => True,
                    Write    => True),
-            15 => (Replace  => U ("__body_write_fault_event_data_case__"),
+            14 => (Replace  => U ("__body_write_fault_event_data_case__"),
                    Variable => U ("Fault_Event_Data"),
                    Common   => True,
                    Write    => True),
-            16 => (Replace  => U ("__body_write_fault_recording_case__"),
+            15 => (Replace  => U ("__body_write_fault_recording_case__"),
                    Variable => U ("Fault_Recording (FRI)"),
                    Common   => False,
                    Write    => True),
-            17 => (Replace  => U ("__body_write_fault_status_case__"),
+            16 => (Replace  => U ("__body_write_fault_status_case__"),
                    Variable => U ("Fault_Status"),
                    Common   => True,
                    Write    => True),
-            18 => (Replace  => U ("__body_write_global_command_case__"),
+            17 => (Replace  => U ("__body_write_global_command_case__"),
                    Variable => U ("Global_Command"),
                    Common   => True,
                    Write    => True),
-            19 => (Replace  => U ("__body_write_iotlb_invalidate_case__"),
-                   Variable => U ("IOTLB_Invalidate"),
-                   Common   => False,
-                   Write    => True),
-            20 => (Replace  => U ("__body_write_irt_address_case__"),
+            18 => (Replace  => U ("__body_write_irt_address_case__"),
                    Variable => U ("IRT_Address"),
                    Common   => True,
                    Write    => True),
-            21 => (Replace  => U ("__body_write_root_table_address_case__"),
+            19 => (Replace  => U ("__body_write_root_table_address_case__"),
                    Variable => U ("Root_Table_Address"),
                    Common   => True,
                    Write    => True),
-            22 => (Replace  => U ("__body_read_inv_completion_status_case__"),
+            20 => (Replace  => U ("__body_read_inv_completion_status_case__"),
                    Variable => U ("Inv_Compl_Status"),
                    Common   => True,
                    Write    => False),
-            23 => (Replace  => U ("__body_read_iq_error_record_case__"),
+            21 => (Replace  => U ("__body_read_iq_error_record_case__"),
                    Variable => U ("IQ_Error_Record"),
                    Common   => True,
                    Write    => False),
-            24 => (Replace  => U ("__body_read_iq_head_case__"),
+            22 => (Replace  => U ("__body_read_iq_head_case__"),
                    Variable => U ("IQ_Head"),
                    Common   => True,
                    Write    => False),
-            25 => (Replace  => U ("__body_write_inv_completion_status_case__"),
+            23 => (Replace  => U ("__body_write_inv_completion_status_case__"),
                    Variable => U ("Inv_Compl_Status"),
                    Common   => True,
                    Write    => True),
-            26 => (Replace  => U ("__body_write_inv_event_control_case__"),
+            24 => (Replace  => U ("__body_write_inv_event_control_case__"),
                    Variable => U ("Inv_Event_Control"),
                    Common   => True,
                    Write    => True),
-            27 => (Replace  => U ("__body_write_iq_address_case__"),
+            25 => (Replace  => U ("__body_write_iq_address_case__"),
                    Variable => U ("IQ_Address"),
                    Common   => True,
                    Write    => True),
-            28 => (Replace  => U ("__body_write_iq_tail_case__"),
+            26 => (Replace  => U ("__body_write_iq_tail_case__"),
                    Variable => U ("IQ_Tail"),
                    Common   => True,
-                   Write    => True));
+                   Write    => True)
+        );
    begin
       for R of To_Replace loop
          Mutools.Templates.Replace
@@ -327,8 +320,6 @@ is
               & "for IOMMU_" & Suffix & "_Type use record" & ASCII.LF
               & Indent (N => 2) & "Common at 0 range 0 .. "
               & "IOMMU_Common_Size - 1;" & ASCII.LF
-              & Indent (N => 2) & "IOTLB_Invalidate at IOTLB_Inv_Offset_"
-              & Suffix & " range 0 .. 63;" & ASCII.LF
               & Indent (N => 2) & "Fault_Recording at FR_Offset_" & Suffix
               & " range 0 .." & NFR'Img & " * Reg_Fault_Recording_Size - 1;"
               & ASCII.LF & Indent (N => 1) & "end record"
@@ -369,21 +360,16 @@ is
       Count    :        Positive;
       NFR      :        Positive)
    is
-      Iotlb_String, Iotlb_Array_String, Fro_String, Fro_Array_String,
-      Sizes_String : Unbounded_String;
+      Fro_String, Fro_Array_String, Sizes_String : Unbounded_String;
    begin
-      Iotlb_Array_String := Iotlb_Array_String & Indent (N => 1) & "  := ("
-        & ASCII.LF;
       Fro_Array_String := Fro_Array_String & Indent (N => 1) & "  := ("
         & ASCII.LF;
 
       for I in 1 .. Count loop
          declare
-            --  Intel VT-d Specification, "10.4.8.1 IOTLB Invalidate Register"
-            IOTLB_Invalidate_Size_Bits : constant := 64;
             --  Intel VT-d Specification, "10.4.14 Fault Recording
             --  Registers [n]"
-            Fault_Recording_Size_Bits  : constant := 128;
+            Fault_Recording_Size_Bits : constant := 128;
 
             Node : constant DOM.Core.Node
               := DOM.Core.Nodes.Item (List  => IOMMUs,
@@ -394,55 +380,28 @@ is
                  XPath => "capabilities/capability[@name='fr_offset']");
             Fro_Cap_Val : constant Positive
               := Positive'Value (Fro_Cap);
-            Iotlb_Inv_Cap : constant String
-              := Muxml.Utils.Get_Element_Value
-                (Doc   => Node,
-                 XPath => "capabilities/capability"
-                 & "[@name='iotlb_invalidate_offset']");
-            Iotlb_Inv_Cap_Val : constant Positive
-              := Positive'Value (Iotlb_Inv_Cap);
             Suffix : constant String
               := Ada.Strings.Fixed.Trim
                 (Source => I'Img,
                  Side   => Ada.Strings.Left);
-            Larger_Offset : constant Positive
-              := Positive'Max (Iotlb_Inv_Cap_Val, Fro_Cap_Val);
-            Register_Size : constant Positive
-              := (if Iotlb_Inv_Cap_Val > Fro_Cap_Val
-                  then IOTLB_Invalidate_Size_Bits
-                  else NFR * Fault_Recording_Size_Bits);
+            Type_Size : constant Positive
+              := 8 * Fro_Cap_Val + NFR * Fault_Recording_Size_Bits;
          begin
-            Iotlb_String := Iotlb_String & Indent (N => 1)
-              & "IOTLB_Inv_Offset_" & Suffix & " : constant := "
-              & Iotlb_Inv_Cap & (if I < Count then ";" & ASCII.LF else ";");
             Fro_String := Fro_String & Indent (N => 1) & "FR_Offset_" & Suffix
               & " : constant := " & Fro_Cap
               & (if I < Count then ";" & ASCII.LF else ";");
 
-            Iotlb_Array_String := Iotlb_Array_String & Indent (N => 3)
-              & Suffix & " => IOTLB_Inv_Offset_" & Suffix
-              & (if I < Count then "," & ASCII.LF
-                 else ASCII.LF & Indent (N => 2) & "  );");
             Fro_Array_String := Fro_Array_String & Indent (N => 3)
               & Suffix & " => FR_Offset_" & Suffix
               & (if I < Count then "," & ASCII.LF
                  else ASCII.LF & Indent (N => 2) & "  );");
 
             Sizes_String := Sizes_String & Indent (N => 1) & "IOMMU_" & Suffix
-              & "_Type_Size : constant := 8 *" & Larger_Offset'Img & " +"
-              & Register_Size'Img
+              & "_Type_Size : constant := " & Type_Size'Img
               & (if I < Count then ";" & ASCII.LF else ";");
          end;
       end loop;
 
-      Mutools.Templates.Replace
-        (Template => Template,
-         Pattern  => "__iotlb_inv_offsets__",
-         Content  => To_String (Iotlb_String));
-      Mutools.Templates.Replace
-        (Template => Template,
-         Pattern  => "__iotlb_inv_offset_array__",
-         Content  => To_String (Iotlb_Array_String));
       Mutools.Templates.Replace
         (Template => Template,
          Pattern  => "__fr_offsets__",

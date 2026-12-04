@@ -205,21 +205,6 @@ __body_read_iq_head_case__
 
    -------------------------------------------------------------------------
 
-   function Read_IOTLB_Invalidate
-     (Index : IOMMU_Device_Range)
-      return Reg_IOTLB_Invalidate
-   is
-      Value : Reg_IOTLB_Invalidate;
-   begin
-      case Index is
-__body_read_iotlb_invalidate_case__
-      end case;
-
-      return Value;
-   end Read_IOTLB_Invalidate;
-
-   -------------------------------------------------------------------------
-
    function Read_Version
      (Index : IOMMU_Device_Range)
       return Reg_Version_Type
@@ -365,18 +350,6 @@ __body_write_iq_address_case__
 __body_write_iq_tail_case__
       end case;
    end Write_IQ_Tail;
-
-   -------------------------------------------------------------------------
-
-   procedure Write_IOTLB_Invalidate
-     (Index : IOMMU_Device_Range;
-      Value : Reg_IOTLB_Invalidate)
-   is
-   begin
-      case Index is
-__body_write_iotlb_invalidate_case__
-      end case;
-   end Write_IOTLB_Invalidate;
 
    -------------------------------------------------------------------------
 
