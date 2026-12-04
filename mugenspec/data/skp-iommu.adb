@@ -217,22 +217,6 @@ is
 
    -------------------------------------------------------------------------
 
-   function Read_IOTLB_Invalidate
-     (Index : IOMMU_Device_Range)
-      return Reg_IOTLB_Invalidate
-   is
-      Value : Reg_IOTLB_Invalidate;
-   begin
-      case Index is
-         when 1 => Value := IOMMUs.IOMMU_1.IOTLB_Invalidate;
-         when 2 => Value := IOMMUs.IOMMU_2.IOTLB_Invalidate;
-      end case;
-
-      return Value;
-   end Read_IOTLB_Invalidate;
-
-   -------------------------------------------------------------------------
-
    function Read_Version
      (Index : IOMMU_Device_Range)
       return Reg_Version_Type
@@ -390,19 +374,6 @@ is
          when 2 => IOMMUs.IOMMU_2.Common.IQ_Tail := Value;
       end case;
    end Write_IQ_Tail;
-
-   -------------------------------------------------------------------------
-
-   procedure Write_IOTLB_Invalidate
-     (Index : IOMMU_Device_Range;
-      Value : Reg_IOTLB_Invalidate)
-   is
-   begin
-      case Index is
-         when 1 => IOMMUs.IOMMU_1.IOTLB_Invalidate := Value;
-         when 2 => IOMMUs.IOMMU_2.IOTLB_Invalidate := Value;
-      end case;
-   end Write_IOTLB_Invalidate;
 
    -------------------------------------------------------------------------
 

@@ -4,7 +4,7 @@ with SK;
 --D This package contains constant definitions and subprograms to interface
 --D with IOMMUs. The generation of the code is necessary because there exist
 --D hardware platforms with multiple IOMMUs that have different register memory
---D layouts, i.e. Fault Reporting and IOTLB Registers offsets. The necessary
+--D layouts, i.e. Fault Reporting Register offsets. The necessary
 --D values are taken from the system policy.
 package Skp.IOMMU
 with
@@ -382,25 +382,6 @@ is
       Reserved at 0 range 1 .. 31;
    end record;
 
-   --  IOTLB Invalidate Register (dynamic)
-   type Reg_IOTLB_Invalidate is record
-      Unused     : SK.Bit_Array (1 .. 57);
-      IAIG       : SK.Bit_2_Type;
-      Reserved_1 : SK.Bit_Type;
-      IIRG       : SK.Bit_2_Type;
-      Reserved_2 : SK.Bit_Type;
-      IVT        : SK.Bit_Type;
-   end record;
-
-   for Reg_IOTLB_Invalidate use record
-      Unused     at 0 range 0  .. 56;
-      IAIG       at 0 range 57 .. 58;
-      Reserved_1 at 0 range 59 .. 59;
-      IIRG       at 0 range 60 .. 61;
-      Reserved_2 at 0 range 62 .. 62;
-      IVT        at 0 range 63 .. 63;
-   end record;
-
    Reg_Fault_Recording_Size : constant := 128;
 
    --  Fault Recording Register (dynamic)
@@ -538,16 +519,6 @@ is
      (Index : IOMMU_Device_Range;
       Value : Reg_Fault_Event_Data_Type);
 
-   function Read_IOTLB_Invalidate
-     (Index : IOMMU_Device_Range)
-      return Reg_IOTLB_Invalidate
-   with
-      Volatile_Function;
-
-   procedure Write_IOTLB_Invalidate
-     (Index : IOMMU_Device_Range;
-      Value : Reg_IOTLB_Invalidate);
-
    procedure Write_IRT_Address
      (Index : IOMMU_Device_Range;
       Value : Reg_IRT_Address);
@@ -586,24 +557,11 @@ is
    with
       Volatile_Function;
 
-   function Config_Get_IOTLB_Inv_Offset
-     (Index : IOMMU_Device_Range)
-      return SK.Word16;
-
    function Config_Get_FR_Offset
      (Index : IOMMU_Device_Range)
       return SK.Word16;
 
 private
-
-   IOTLB_Inv_Offset_1 : constant := 264;
-   IOTLB_Inv_Offset_2 : constant := 1280;
-
-   IOTLB_Inv_Offsets : constant array (IOMMU_Device_Range) of SK.Word16
-     := (
-         1 => IOTLB_Inv_Offset_1,
-         2 => IOTLB_Inv_Offset_2
-        );
 
    FR_Offset_1 : constant := 512;
    FR_Offset_2 : constant := 514;
@@ -614,12 +572,8 @@ private
          2 => FR_Offset_2
         );
 
-   IOMMU_1_Type_Size : constant := 8 * 512 + 1024;
-   IOMMU_2_Type_Size : constant := 8 * 1280 + 64;
-
-   function Config_Get_IOTLB_Inv_Offset
-     (Index : IOMMU_Device_Range)
-      return SK.Word16 is (IOTLB_Inv_Offsets (Index));
+   IOMMU_1_Type_Size : constant :=  5120;
+   IOMMU_2_Type_Size : constant :=  5136;
 
    function Config_Get_FR_Offset
      (Index : IOMMU_Device_Range)
@@ -696,11 +650,6 @@ private
    type IOMMU_X_Type is record
       Common           : IOMMU_Common_Type;
       --D @Interface
-      --D IOTLB registers used for IOTLB invalidation. They have a variable
-      --D offset depending on the specific IOMMU device, see Intel VT-d
-      --D Specification, "10.4.8 IOTLB Registers".
-      IOTLB_Invalidate : Reg_IOTLB_Invalidate;
-      --D @Interface
       --D Fault recording registers used providing error information on VT-d
       --D faults. Their number and offset varies depending on the specific
       --D IOMMU device, see Intel VT-d Specification, "10.4.14 Fault Recording
@@ -720,13 +669,11 @@ private
    pragma Warnings (Off, "*-bit gap before component *");
    for IOMMU_1_Type use record
       Common at 0 range 0 .. IOMMU_Common_Size - 1;
-      IOTLB_Invalidate at IOTLB_Inv_Offset_1 range 0 .. 63;
       Fault_Recording at FR_Offset_1 range 0 .. 8 * Reg_Fault_Recording_Size - 1;
    end record;
 
    for IOMMU_2_Type use record
       Common at 0 range 0 .. IOMMU_Common_Size - 1;
-      IOTLB_Invalidate at IOTLB_Inv_Offset_2 range 0 .. 63;
       Fault_Recording at FR_Offset_2 range 0 .. 8 * Reg_Fault_Recording_Size - 1;
    end record;
    pragma Warnings (On, "*-bit gap before component *");
