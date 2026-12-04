@@ -513,19 +513,11 @@ is
               := Muxml.Utils.Get_Element
                 (Doc   => IOMMU,
                  XPath => "capabilities/capability[@name='nfr']");
-            Iotlb_Inv_Cap : constant DOM.Core.Node
-              := Muxml.Utils.Get_Element
-                (Doc   => IOMMU,
-                 XPath => "capabilities/capability"
-                 & "[@name='iotlb_invalidate_offset']");
 
-            type Iotlb_Inv_Offset_Range is range 0 .. (2 ** 10 - 1) * 16 + 8;
-
-            Fr_Offset_Value        : Fr_Offset_Range := Fr_Offset_Range'First;
-            Fr_Offset_Valid        : Boolean := False;
-            NFR_Value              : NFR_Range := NFR_Range'First;
-            NFR_Valid              : Boolean := False;
-            Iotlb_Inv_Offset_Value_Unused : Iotlb_Inv_Offset_Range;
+            Fr_Offset_Value : Fr_Offset_Range := Fr_Offset_Range'First;
+            Fr_Offset_Valid : Boolean := False;
+            NFR_Value       : NFR_Range := NFR_Range'First;
+            NFR_Valid       : Boolean := False;
          begin
             if Fro_Cap = null or else DOM.Core.Nodes.Node_Value
               (N => DOM.Core.Nodes.First_Child (N => Fro_Cap))'Length = 0
@@ -594,30 +586,6 @@ is
                      & " extends past the 4K register page");
                end if;
             end if;
-
-            if Iotlb_Inv_Cap = null or else DOM.Core.Nodes.Node_Value
-              (N => DOM.Core.Nodes.First_Child (N => Iotlb_Inv_Cap))'Length = 0
-            then
-               Validation_Errors.Insert
-                 (Msg => "Capability "
-                  & "'iotlb_invalidate_offset' of IOMMU '" & Name
-                  & "' is not set");
-            end if;
-
-            begin
-               Iotlb_Inv_Offset_Value_Unused := Iotlb_Inv_Offset_Range'Value
-                 (DOM.Core.Nodes.Node_Value
-                    (N => DOM.Core.Nodes.First_Child (N => Iotlb_Inv_Cap)));
-
-            exception
-               when others =>
-                  Validation_Errors.Insert
-                    (Msg => "Capability "
-                     & "'iotlb_invalidate_offset' of IOMMU '" & Name
-                     & "' not in allowed range"
-                     & Iotlb_Inv_Offset_Range'First'Img & " .."
-                     & Iotlb_Inv_Offset_Range'Last'Img);
-            end;
          end;
       end loop;
    end IOMMU_Cap_Register_Offsets;
