@@ -24,6 +24,5 @@ is
    Iommu_Context_Bank_Id_Max : constant := 16#000f#;
    Iommu_Agaw : constant := 16#0027#;
    Iommu_Fr_Offset : constant := 16#0220#;
-   Iommu_Iotlb_Invalidate_Offset : constant := 16#00f8#;
 
 end Skp.Hardware;

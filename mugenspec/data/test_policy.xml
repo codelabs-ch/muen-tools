@@ -59,7 +59,6 @@
      <capability name="iommu"/>
      <capability name="fr_offset">512</capability>
      <capability name="nfr">8</capability>
-     <capability name="iotlb_invalidate_offset">264</capability>
     </capabilities>
    </device>
    <device name="iommu_2">
@@ -68,7 +67,6 @@
      <capability name="iommu"/>
      <capability name="fr_offset">514</capability>
      <capability name="nfr">8</capability>
-     <capability name="iotlb_invalidate_offset">1280</capability>
     </capabilities>
    </device>
    <device name="system_board">
