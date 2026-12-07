@@ -21,7 +21,7 @@
     <mitigations>
      <mcu minRevision="16#14#"/>
      <archCapabilities>
-      <require bit="RDCL_NO"/>
+      <RDCL_NO/>
      </archCapabilities>
      <init>
       <eibrs enable="true"/>

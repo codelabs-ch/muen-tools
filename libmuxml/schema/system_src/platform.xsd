@@ -41,14 +41,17 @@
  <xs:complexType name="mitigationsOverrideType">
   <xs:annotation>
    <xs:documentation>
-    Platform-level override of the hardware mitigation settings. Absent in the
-    platform: the hardware settings are used as-is. Present: the given elements
-    replace the corresponding hardware elements - \texttt{mcu} and
-    \texttt{archCapabilities} wholly (the \texttt{archCapabilities} require
-    list replaces the hardware list), \texttt{init}, \texttt{vmEntry} and
-    \texttt{vmExit} leaf-wise (only the leaves given are replaced, the others
-    are inherited). \texttt{enable="false"} disables the mitigation policy
-    entirely; the hardware settings are then inert.
+    Platform-level override of the hardware mitigation settings. Absence of
+    this element means the hardware settings are used as-is. Presence means
+    that \texttt{mcu} and \texttt{archCapabilities} fully replace the
+    corresponding hardware elements. For \texttt{init}, \texttt{vmEntry} and
+    \texttt{vmExit}, each specified child element overrides the
+    corresponding hardware element, while the others are inherited.
+    \texttt{enable="false"} disables the mitigation policy entirely; the
+    hardware settings are retained but not applied.
+
+    The optional override elements and their leaves mirror
+    \texttt{mitigationsBaseType}; keep them in sync.
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
@@ -70,43 +73,42 @@
  <xs:complexType name="initMitigationsOverrideType">
   <xs:annotation>
    <xs:documentation>
-    Platform override of the \texttt{init} section: only the mitigation leaves
-    given are replaced, the others are inherited from the hardware settings.
+    Platform override of the \texttt{init} section: the specified mitigation
+    leaves override the hardware settings; all others are inherited.
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
-   <xs:element name="eibrs" type="eibrsType" minOccurs="0" maxOccurs="1"/>
-   <xs:element name="bhiDisS" type="bhiDisSType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="eibrs" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="bhiDisS" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
   </xs:sequence>
  </xs:complexType>
 
  <xs:complexType name="vmEntryMitigationsOverrideType">
   <xs:annotation>
    <xs:documentation>
-    Platform override of the \texttt{vmEntry} section: only the mitigation
-    leaves given are replaced, the others are inherited from the hardware
-    settings.
+    Platform override of the \texttt{vmEntry} section: the specified
+    mitigation leaves override the hardware settings; all others are
+    inherited.
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
-   <xs:element name="ibpb"     type="ibpbType"     minOccurs="0" maxOccurs="1"/>
-   <xs:element name="verw"     type="verwType"     minOccurs="0" maxOccurs="1"/>
-   <xs:element name="l1dFlush" type="l1dFlushType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="ibpb" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="verw" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="l1dFlush" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
   </xs:sequence>
  </xs:complexType>
 
  <xs:complexType name="vmExitMitigationsOverrideType">
   <xs:annotation>
    <xs:documentation>
-    Platform override of the \texttt{vmExit} section: only the mitigation
-    leaves given are replaced, the others are inherited from the hardware
-    settings.
+    Platform override of the \texttt{vmExit} section: the specified mitigation
+    leaves override the hardware settings; all others are inherited.
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
-   <xs:element name="ibrsLegacy" type="ibrsLegacyType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="ibrsLegacy" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
    <xs:element name="rsbStuffing" type="rsbStuffingType" minOccurs="0" maxOccurs="1"/>
-   <xs:element name="bhbLoop" type="bhbLoopType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="bhbLoop" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
   </xs:sequence>
  </xs:complexType>
 

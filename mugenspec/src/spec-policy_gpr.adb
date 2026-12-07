@@ -19,7 +19,6 @@
 with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 
-with DOM.Core;
 with DOM.Core.Elements;
 with DOM.Core.Nodes;
 
@@ -49,6 +48,10 @@ is
       Filename : constant String := Output_Dir & "/" & "policy.gpr";
       Tmpl     : Mutools.Templates.Template_Type;
 
+      Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
+        (Doc   => Policy.Doc,
+         XPath => "/system/hardware/processor/x86_64/mitigations");
+
       --  Returns the configured debug device type as string.
       function Get_Debug_Device_Type return String;
 
@@ -56,8 +59,7 @@ is
       function Get_Diagnostics_Kind return String;
 
       --  Returns the string "True" if the enabled mitigation policy requires
-      --  IA32_ARCH_CAPABILITIES bits (non-empty <archCapabilities/>) and
-      --  "False" otherwise (the ARCH_CAP kernel check is then compiled out).
+      --  IA32_ARCH_CAPABILITIES to be checked and "False" otherwise.
       function Has_Arch_Cap_Check return String;
 
       --  Returns the string "True" if the microcode update facility should be
@@ -77,8 +79,7 @@ is
       function Has_VM_Entry_Leaf (Name : String) return String;
 
       --  Returns the string "True" if any vmEntry mitigation leaf is
-      --  enabled (the VM-entry mitigation primitives are then compiled in)
-      --  and "False" otherwise.
+      --  enabled and "False" otherwise.
       function Has_VM_Entry_Mitigations return String;
 
       --  Returns the string "True" if the given vmExit mitigation leaf is
@@ -124,15 +125,11 @@ is
 
       function Has_Arch_Cap_Check return String
       is
-         Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
-           (Doc   => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations");
          Requires : constant DOM.Core.Node_List := XPath_Query
-           (N     => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations/"
-              & "archCapabilities/require");
+           (N     => Mitigations,
+            XPath => "archCapabilities/*");
       begin
-         --  Disabled policy or no require bits: no ARCH_CAP check.
+         --  Disabled policy or no required bits: no ARCH_CAP check.
          if DOM.Core.Elements.Get_Attribute
              (Elem => Mitigations,
               Name => "enable") = "false"
@@ -157,13 +154,11 @@ is
 
       function Has_Mitigations return String
       is
-         Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
-           (Doc   => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations");
       begin
-         if DOM.Core.Elements.Get_Attribute
-             (Elem => Mitigations,
-              Name => "enable") = "false"
+         if Muxml.Utils.Get_Attribute
+           (Doc   => Policy.Doc,
+            XPath => "/system/hardware/processor/x86_64/mitigations",
+            Name  => "enable") = "false"
          then
             return "False";
          end if;
@@ -184,13 +179,9 @@ is
 
       function Has_VM_Entry_Leaf (Name : String) return String
       is
-         Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
-           (Doc   => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations");
          Leaf : constant DOM.Core.Node := Muxml.Utils.Get_Element
-           (Doc   => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations/"
-              & "vmEntry/" & Name);
+           (Doc   => Mitigations,
+            XPath => "vmEntry/" & Name);
          Enabled : constant Boolean :=
            DOM.Core.Elements.Get_Attribute
              (Elem => Mitigations,
@@ -207,13 +198,9 @@ is
 
       function Has_VM_Entry_Mitigations return String
       is
-         Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
-           (Doc   => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations");
          Leaves : constant DOM.Core.Node_List := XPath_Query
-           (N     => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations/"
-              & "vmEntry/*");
+           (N     => Mitigations,
+            XPath => "vmEntry/*");
       begin
          if DOM.Core.Elements.Get_Attribute
              (Elem => Mitigations,
@@ -237,13 +224,9 @@ is
 
       function Has_VM_Exit_Leaf (Name : String) return String
       is
-         Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
-           (Doc   => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations");
          Leaf : constant DOM.Core.Node := Muxml.Utils.Get_Element
-           (Doc   => Policy.Doc,
-            XPath => "/system/hardware/processor/x86_64/mitigations/"
-              & "vmExit/" & Name);
+           (Doc   => Mitigations,
+            XPath => "vmExit/" & Name);
          Enabled : constant Boolean :=
            DOM.Core.Elements.Get_Attribute
              (Elem => Mitigations,
