@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
 
- <xs:include schemaLocation="../hardware_cpu_common.xsd"/>
-
  <xs:complexType name="mitigationsType">
   <xs:annotation>
    <xs:documentation>
@@ -12,7 +10,7 @@
    </xs:documentation>
   </xs:annotation>
   <xs:complexContent>
-   <xs:extension base="mitigationsFactsType">
+   <xs:extension base="mitigationsBaseType">
     <xs:attribute name="enable" type="booleanType" use="optional" default="true">
      <xs:annotation>
       <xs:documentation>

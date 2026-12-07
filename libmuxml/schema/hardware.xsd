@@ -273,6 +273,84 @@
   </xs:attribute>
  </xs:complexType>
 
+ <xs:complexType name="processorType">
+  <xs:annotation>
+   <xs:documentation>
+    The \texttt{processor} element contains architecture-specific CPU
+    information. Currently supported architectures are x86_64 and arm64.
+
+    See line \ref{lst:af-lineref-processor} in listing \ref{lst:annotated-policy}
+    for an example processor element.
+   </xs:documentation>
+  </xs:annotation>
+  <xs:choice  minOccurs="1" maxOccurs="1">
+   <xs:element name="x86_64" type="x86_64CpuArchitectureType"/>
+   <xs:element name="arm64"  type="arm64CpuArchitectureType"/>
+  </xs:choice>
+  <xs:attribute name="cpuCores" type="xs:positiveInteger" use="required">
+  <xs:annotation>
+   <xs:documentation>
+    Number of available CPU cores. Note that this value designates physical,
+    hardware cores, not Hyper-Threading (HT) \emph{threads}. HT is disabled on
+    Muen.
+   </xs:documentation>
+  </xs:annotation>
+  </xs:attribute>
+ </xs:complexType>
+
+ <xs:complexType name="x86_64CpuArchitectureType">
+  <xs:annotation>
+   <xs:documentation>
+    The \texttt{x86\_64} element specifies the number of CPU cores, the
+    Time-Stamp Counter (TSC) frequency in kHz and the Intel VMX preemption
+    timer rate. Additionally, the APIC ID of the Bootstrap Processor (BSP) is
+    given.
+
+    Since Intel CPUs can have arbitrary APIC identifiers, the APIC IDs of all
+    physical CPUs are enumerated here. The APIC ID is required for interrupt and
+    IPI routing.
+
+    The \texttt{x86\_64} element also lists register values for all CPUID
+    leaves of the hardware target, and some MSR values of interest.
+
+    The \texttt{mitigations} element declares the transient-execution
+    mitigation requirements of the target CPU.
+
+    See line \ref{lst:af-lineref-processor} in listing \ref{lst:annotated-policy}
+    for an example processor element.
+   </xs:documentation>
+  </xs:annotation>
+  <xs:sequence>
+   <xs:element name="cpu" type="x86_64CpuCoreType" minOccurs="1" maxOccurs="unbounded"/>
+   <xs:element name="cpuid" type="cpuIDValueType" minOccurs="0" maxOccurs="unbounded"/>
+   <xs:element name="msr" type="msrValueType" minOccurs="0" maxOccurs="unbounded"/>
+   <xs:element name="mitigations" type="mitigationsType" minOccurs="1" maxOccurs="1"/>
+  </xs:sequence>
+  <xs:attribute name="bspApicId" type="xs:unsignedInt" use="required">
+   <xs:annotation>
+    <xs:documentation>
+     APIC ID of bootstrap processor.
+    </xs:documentation>
+   </xs:annotation>
+  </xs:attribute>
+  <xs:attribute name="tscFrequency" type="xs:positiveInteger" use="required">
+   <xs:annotation>
+    <xs:documentation>
+     Times-Stamp Counter frequency in kHz.
+    </xs:documentation>
+   </xs:annotation>
+  </xs:attribute>
+  <xs:attribute name="vmxTimerRate" type="vmxTimerRateType" use="required">
+   <xs:annotation>
+    <xs:documentation>
+     The VMX-premption timer counts down at a rate proportional to that of the
+     timestamp counter (TSC). This value specifies this proportion, see Intel
+     SDM Vol. 3C, "25.5.1 VMX-Preemption Timer" for more details.
+    </xs:documentation>
+   </xs:annotation>
+  </xs:attribute>
+ </xs:complexType>
+
  <xs:complexType name="arm64CpuArchitectureType">
   <xs:annotation>
    <xs:documentation>
@@ -434,39 +512,12 @@
  <xs:simpleType name="microcodeRevisionType">
   <xs:annotation>
    <xs:documentation>
-    Microcode update revision.
+    Microcode update revision. The update revision field is four bytes
+    wide, see the Intel microcode update header format.
    </xs:documentation>
   </xs:annotation>
   <xs:restriction base="xs:string">
-   <xs:pattern value="16#[0-9a-fA-F]+#"/>
-  </xs:restriction>
- </xs:simpleType>
-
- <xs:simpleType name="archCapabilityBitType">
-  <xs:annotation>
-   <xs:documentation>
-    IA32_ARCH_CAPABILITIES (MSR 0x10A) bit names, see Intel SDM Vol. 4,
-    Table 2-2.
-   </xs:documentation>
-  </xs:annotation>
-  <xs:restriction base="xs:string">
-   <xs:enumeration value="RDCL_NO"/>
-   <xs:enumeration value="IBRS_ALL"/>
-   <xs:enumeration value="SKIP_L1DFL_VMENTRY"/>
-   <xs:enumeration value="SSB_NO"/>
-   <xs:enumeration value="MDS_NO"/>
-   <xs:enumeration value="IF_PSCHANGE_MC_NO"/>
-   <xs:enumeration value="TAA_NO"/>
-   <xs:enumeration value="SBDR_SSDP_NO"/>
-   <xs:enumeration value="FBSDP_NO"/>
-   <xs:enumeration value="PSDP_NO"/>
-   <xs:enumeration value="FB_CLEAR"/>
-   <xs:enumeration value="BHI_NO"/>
-   <xs:enumeration value="PBRSB_NO"/>
-   <xs:enumeration value="GDS_CTRL"/>
-   <xs:enumeration value="GDS_NO"/>
-   <xs:enumeration value="RFDS_NO"/>
-   <xs:enumeration value="RFDS_CLEAR"/>
+   <xs:pattern value="16#[0-9a-fA-F]{1,8}#"/>
   </xs:restriction>
  </xs:simpleType>
 
@@ -487,112 +538,62 @@
   </xs:attribute>
  </xs:complexType>
 
- <xs:complexType name="archCapabilitiesRequireType">
+ <xs:complexType name="archCapabilityType">
   <xs:annotation>
    <xs:documentation>
-    A single IA32_ARCH_CAPABILITIES bit required to be set by the
-    boot-time check.
+    Presence of one IA32_ARCH_CAPABILITIES bit in the required set. The
+    element name is the bit name, see Intel SDM Vol. 4, Table 2-2.
    </xs:documentation>
   </xs:annotation>
-  <xs:attribute name="bit" type="archCapabilityBitType" use="required">
-   <xs:annotation>
-    <xs:documentation>
-     Name of the required bit.
-    </xs:documentation>
-   </xs:annotation>
-  </xs:attribute>
  </xs:complexType>
 
  <xs:complexType name="archCapabilitiesType">
   <xs:annotation>
    <xs:documentation>
-    The \texttt{archCapabilities} element declares the IA32_ARCH_CAPABILITIES
-    bits the mitigation policy requires to be set. At boot, the kernel
-    verifies that every declared bit is set in the post-microcode-load
-    register value and panics on mismatch.
+    The \texttt{archCapabilities} element declares the
+    IA32_ARCH_CAPABILITIES bits the mitigation policy requires to be set.
+    At boot, the kernel verifies that every declared bit is set in the
+    post-microcode-load register value and panics on mismatch.
+
+    The element names are the assertable transient-execution bits of the
+    IA32_ARCH_CAPABILITIES MSR (Intel SDM Vol. 4, Table 2-2). Feature and
+    presence bits which do not express a mitigation property are not
+    listed. The raw IA32_ARCH_CAPABILITIES value is still collected as a
+    separate \texttt{msr} element.
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
-   <xs:element name="require" type="archCapabilitiesRequireType" minOccurs="0" maxOccurs="unbounded"/>
+   <xs:element name="RDCL_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="IBRS_ALL" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="SKIP_L1DFL_VMENTRY" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="SSB_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="MDS_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="IF_PSCHANGE_MC_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="TAA_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="SBDR_SSDP_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="FBSDP_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="PSDP_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="FB_CLEAR" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="BHI_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="PBRSB_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="GDS_CTRL" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="GDS_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="RFDS_NO" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="RFDS_CLEAR" type="archCapabilityType" minOccurs="0" maxOccurs="1"/>
   </xs:sequence>
  </xs:complexType>
 
- <xs:complexType name="eibrsType">
+ <xs:complexType name="mitigationToggleType">
   <xs:annotation>
    <xs:documentation>
-    Enable the enhanced Indirect Branch Restricted Speculation (eIBRS)
-    mitigation at bring-up. Writes IA32_SPEC_CTRL.IBRS = 1 once per core;
-    eIBRS is sticky, so no re-apply per VM entry or exit.
+    Enable switch of a single mitigation. The meaning of
+    \texttt{enable="true"} is described at the element using this type.
    </xs:documentation>
   </xs:annotation>
   <xs:attribute name="enable" type="booleanType" use="required">
    <xs:annotation>
     <xs:documentation>
-     Write IA32_SPEC_CTRL.IBRS = 1 at bring-up when true.
-    </xs:documentation>
-   </xs:annotation>
-  </xs:attribute>
- </xs:complexType>
-
- <xs:complexType name="ibrsLegacyType">
-  <xs:annotation>
-   <xs:documentation>
-    Enable the legacy Indirect Branch Restricted Speculation (IBRS)
-    re-assert on a CPU without eIBRS. Legacy IBRS is not sticky across the
-    guest's execution, so IA32_SPEC_CTRL.IBRS = 1 is written unconditionally
-    on every VM exit (before the first indirect branch of the exit path);
-    there is no bring-up write.
-   </xs:documentation>
-  </xs:annotation>
-  <xs:attribute name="enable" type="booleanType" use="required">
-   <xs:annotation>
-    <xs:documentation>
-     Re-assert IA32_SPEC_CTRL.IBRS = 1 on every VM exit when true.
-    </xs:documentation>
-   </xs:annotation>
-  </xs:attribute>
- </xs:complexType>
-
- <xs:complexType name="ibpbType">
-  <xs:annotation>
-   <xs:documentation>
-    Execute IA32_PRED_CMD.IBPB on every scheduling-partition crossing.
-   </xs:documentation>
-  </xs:annotation>
-  <xs:attribute name="enable" type="booleanType" use="required">
-   <xs:annotation>
-    <xs:documentation>
-     Emit the IBPB flush on partition crossing when true.
-    </xs:documentation>
-   </xs:annotation>
-  </xs:attribute>
- </xs:complexType>
-
- <xs:complexType name="verwType">
-  <xs:annotation>
-   <xs:documentation>
-    Execute the VERW fill-buffer clear before VM entry.
-   </xs:documentation>
-  </xs:annotation>
-  <xs:attribute name="enable" type="booleanType" use="required">
-   <xs:annotation>
-    <xs:documentation>
-     Emit the VERW fill-buffer clear when true.
-    </xs:documentation>
-   </xs:annotation>
-  </xs:attribute>
- </xs:complexType>
-
- <xs:complexType name="l1dFlushType">
-  <xs:annotation>
-   <xs:documentation>
-    Flush the L1 data cache (L1D) via IA32_FLUSH_CMD before VM entry.
-   </xs:documentation>
-  </xs:annotation>
-  <xs:attribute name="enable" type="booleanType" use="required">
-   <xs:annotation>
-    <xs:documentation>
-     Emit the L1D flush (IA32_FLUSH_CMD) on the VM-entry path when true.
+     Enable the mitigation.
     </xs:documentation>
    </xs:annotation>
   </xs:attribute>
@@ -633,48 +634,32 @@
   </xs:attribute>
  </xs:complexType>
 
- <xs:complexType name="bhbLoopType">
-  <xs:annotation>
-   <xs:documentation>
-    Run the Branch History Buffer (BHB) clearing loop on the VM-exit path.
-   </xs:documentation>
-  </xs:annotation>
-  <xs:attribute name="enable" type="booleanType" use="required">
-   <xs:annotation>
-    <xs:documentation>
-     Emit the BHB-clearing loop when true.
-    </xs:documentation>
-   </xs:annotation>
-  </xs:attribute>
- </xs:complexType>
-
- <xs:complexType name="bhiDisSType">
-  <xs:annotation>
-   <xs:documentation>
-    Set the IA32_SPEC_CTRL.BHI_DIS_S bit at bring-up to mitigate Branch
-    History Injection (BHI) in hardware.
-   </xs:documentation>
-  </xs:annotation>
-  <xs:attribute name="enable" type="booleanType" use="required">
-   <xs:annotation>
-    <xs:documentation>
-     Write IA32_SPEC_CTRL.BHI_DIS_S = 1 at bring-up when true.
-    </xs:documentation>
-   </xs:annotation>
-  </xs:attribute>
- </xs:complexType>
-
  <xs:complexType name="initMitigationsType">
   <xs:annotation>
    <xs:documentation>
     Mitigations applied once per core at bring-up.
    </xs:documentation>
   </xs:annotation>
-   <xs:sequence>
-    <xs:element name="eibrs" type="eibrsType" minOccurs="1" maxOccurs="1"/>
-    <xs:element name="bhiDisS" type="bhiDisSType" minOccurs="1" maxOccurs="1"/>
-   </xs:sequence>
-  </xs:complexType>
+  <xs:sequence>
+   <xs:element name="eibrs" type="mitigationToggleType" minOccurs="1" maxOccurs="1">
+    <xs:annotation>
+     <xs:documentation>
+      Enable the enhanced Indirect Branch Restricted Speculation (eIBRS)
+      mitigation at bring-up. Writes IA32_SPEC_CTRL.IBRS = 1 once per core;
+      eIBRS is sticky, so no re-apply per VM entry or exit.
+     </xs:documentation>
+    </xs:annotation>
+   </xs:element>
+   <xs:element name="bhiDisS" type="mitigationToggleType" minOccurs="1" maxOccurs="1">
+    <xs:annotation>
+     <xs:documentation>
+      Set the IA32_SPEC_CTRL.BHI_DIS_S bit at bring-up to mitigate Branch
+      History Injection (BHI) in hardware.
+     </xs:documentation>
+    </xs:annotation>
+   </xs:element>
+  </xs:sequence>
+ </xs:complexType>
 
  <xs:complexType name="vmEntryMitigationsType">
   <xs:annotation>
@@ -683,9 +668,27 @@
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
-   <xs:element name="ibpb" type="ibpbType" minOccurs="1" maxOccurs="1"/>
-   <xs:element name="verw" type="verwType" minOccurs="1" maxOccurs="1"/>
-   <xs:element name="l1dFlush" type="l1dFlushType" minOccurs="1" maxOccurs="1"/>
+   <xs:element name="ibpb" type="mitigationToggleType" minOccurs="1" maxOccurs="1">
+    <xs:annotation>
+     <xs:documentation>
+      Execute IA32_PRED_CMD.IBPB on every scheduling-partition crossing.
+     </xs:documentation>
+    </xs:annotation>
+   </xs:element>
+   <xs:element name="verw" type="mitigationToggleType" minOccurs="1" maxOccurs="1">
+    <xs:annotation>
+     <xs:documentation>
+      Execute the VERW fill-buffer clear before VM entry.
+     </xs:documentation>
+    </xs:annotation>
+   </xs:element>
+   <xs:element name="l1dFlush" type="mitigationToggleType" minOccurs="1" maxOccurs="1">
+    <xs:annotation>
+     <xs:documentation>
+      Flush the L1 data cache (L1D) via IA32_FLUSH_CMD before VM entry.
+     </xs:documentation>
+    </xs:annotation>
+   </xs:element>
   </xs:sequence>
  </xs:complexType>
 
@@ -695,14 +698,30 @@
     Mitigations applied on the VM-exit path.
    </xs:documentation>
   </xs:annotation>
-   <xs:sequence>
-    <xs:element name="ibrsLegacy" type="ibrsLegacyType" minOccurs="1" maxOccurs="1"/>
-    <xs:element name="rsbStuffing" type="rsbStuffingType" minOccurs="1" maxOccurs="1"/>
-    <xs:element name="bhbLoop" type="bhbLoopType" minOccurs="1" maxOccurs="1"/>
-   </xs:sequence>
-  </xs:complexType>
+  <xs:sequence>
+   <xs:element name="ibrsLegacy" type="mitigationToggleType" minOccurs="1" maxOccurs="1">
+    <xs:annotation>
+     <xs:documentation>
+      Enable the legacy Indirect Branch Restricted Speculation (IBRS)
+      re-assert on a CPU without eIBRS. Legacy IBRS is not sticky across the
+      guest's execution, so IA32_SPEC_CTRL.IBRS = 1 is written
+      unconditionally on every VM exit (before the first indirect branch of
+      the exit path); there is no bring-up write.
+     </xs:documentation>
+    </xs:annotation>
+   </xs:element>
+   <xs:element name="rsbStuffing" type="rsbStuffingType" minOccurs="1" maxOccurs="1"/>
+   <xs:element name="bhbLoop" type="mitigationToggleType" minOccurs="1" maxOccurs="1">
+    <xs:annotation>
+     <xs:documentation>
+      Run the Branch History Buffer (BHB) clearing loop on the VM-exit path.
+     </xs:documentation>
+    </xs:annotation>
+   </xs:element>
+  </xs:sequence>
+ </xs:complexType>
 
- <xs:complexType name="mitigationsFactsType">
+ <xs:complexType name="mitigationsBaseType">
   <xs:annotation>
    <xs:documentation>
     The transient-execution mitigation requirements of the target CPU: the

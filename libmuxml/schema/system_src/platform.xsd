@@ -75,8 +75,8 @@
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
-   <xs:element name="eibrs" type="eibrsType" minOccurs="0" maxOccurs="1"/>
-   <xs:element name="bhiDisS" type="bhiDisSType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="eibrs" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="bhiDisS" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
   </xs:sequence>
  </xs:complexType>
 
@@ -89,9 +89,9 @@
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
-   <xs:element name="ibpb"     type="ibpbType"     minOccurs="0" maxOccurs="1"/>
-   <xs:element name="verw"     type="verwType"     minOccurs="0" maxOccurs="1"/>
-   <xs:element name="l1dFlush" type="l1dFlushType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="ibpb"     type="mitigationToggleType"     minOccurs="0" maxOccurs="1"/>
+   <xs:element name="verw"     type="mitigationToggleType"     minOccurs="0" maxOccurs="1"/>
+   <xs:element name="l1dFlush" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
   </xs:sequence>
  </xs:complexType>
 
@@ -104,9 +104,9 @@
    </xs:documentation>
   </xs:annotation>
   <xs:sequence>
-   <xs:element name="ibrsLegacy" type="ibrsLegacyType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="ibrsLegacy" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
    <xs:element name="rsbStuffing" type="rsbStuffingType" minOccurs="0" maxOccurs="1"/>
-   <xs:element name="bhbLoop" type="bhbLoopType" minOccurs="0" maxOccurs="1"/>
+   <xs:element name="bhbLoop" type="mitigationToggleType" minOccurs="0" maxOccurs="1"/>
   </xs:sequence>
  </xs:complexType>
 

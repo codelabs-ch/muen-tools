@@ -171,11 +171,10 @@ package body Expanders.Platform.Test_Data.Tests is
                        & "/init/eibrs",
                     Name  => "enable") = "true",
                  Message   => "Non-overridden init leaf not inherited");
-         Assert (Condition => Muxml.Utils.Get_Attribute
+         Assert (Condition => Muxml.Utils.Get_Element
                    (Doc   => Policy.Doc,
                     XPath => "/system/hardware/processor/x86_64/mitigations"
-                       & "/archCapabilities/require",
-                    Name  => "bit") = "RDCL_NO",
+                       & "/archCapabilities/RDCL_NO") /= null,
                  Message   => "Non-overridden require not inherited");
          Assert (Condition => Muxml.Utils.Get_Element
                    (Doc   => Policy.Doc,

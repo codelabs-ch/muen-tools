@@ -46,9 +46,9 @@ is
    function Arch_Cap_Bit (Name : String) return Natural;
 
    --  Compute the IA32_ARCH_CAPABILITIES required mask from the
-   --  <archCapabilities><require> bits. Every require bit must be set - the
+   --  <archCapabilities> child elements. Every declared bit must be set - the
    --  require set is measured at collection time and the mask is empty
-   --  (check disabled) if there are no require bits.
+   --  (check disabled) if there are no required bits.
    procedure Compute_Arch_Cap_Mask
      (Mitigations : DOM.Core.Node;
       Mask        : out Interfaces.Unsigned_64);
@@ -108,16 +108,15 @@ is
       declare
          Requires : constant DOM.Core.Node_List := XPath_Query
            (N     => Mitigations,
-            XPath => "archCapabilities/require");
+            XPath => "archCapabilities/*");
       begin
          for I in 0 .. DOM.Core.Nodes.Length (List => Requires) - 1 loop
             declare
                Node   : constant DOM.Core.Node
                  := DOM.Core.Nodes.Item (List  => Requires,
                                          Index => I);
-               Name   : constant String := DOM.Core.Elements.Get_Attribute
-                 (Elem => Node,
-                  Name => "bit");
+               Name   : constant String := DOM.Core.Nodes.Node_Name
+                 (N => Node);
                Bit    : constant Interfaces.Unsigned_64
                  := Shift_Left (Value  => 1,
                                 Amount => Arch_Cap_Bit (Name));

@@ -130,9 +130,9 @@ is
          Requires : constant DOM.Core.Node_List := XPath_Query
            (N     => Policy.Doc,
             XPath => "/system/hardware/processor/x86_64/mitigations/"
-              & "archCapabilities/require");
+              & "archCapabilities/*");
       begin
-         --  Disabled policy or no require bits: no ARCH_CAP check.
+         --  Disabled policy or no required bits: no ARCH_CAP check.
          if DOM.Core.Elements.Get_Attribute
              (Elem => Mitigations,
               Name => "enable") = "false"
