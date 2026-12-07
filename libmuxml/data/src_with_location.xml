@@ -13,7 +13,7 @@
     <mitigations originOfNode="format_src.xml:13:18">
      <mcu minRevision="16#14#" originOfNode="format_src.xml:14:33"/>
      <archCapabilities originOfNode="format_src.xml:15:24">
-      <require bit="RDCL_NO" originOfNode="format_src.xml:16:31"/>
+      <RDCL_NO originOfNode="format_src.xml:16:17"/>
      </archCapabilities>
      <init originOfNode="format_src.xml:18:12">
       <eibrs enable="true" originOfNode="format_src.xml:19:29"/>

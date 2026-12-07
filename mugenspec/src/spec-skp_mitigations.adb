@@ -44,13 +44,13 @@ is
    --  Compute the IA32_ARCH_CAPABILITIES required mask from the
    --  <archCapabilities> child elements. Every declared bit must be set.
    procedure Compute_Arch_Cap_Mask
-     (Mitigations : DOM.Core.Node;
+     (Mitigations :     DOM.Core.Node;
       Mask        : out Interfaces.Unsigned_64);
 
    -------------------------------------------------------------------------
 
    procedure Compute_Arch_Cap_Mask
-     (Mitigations : DOM.Core.Node;
+     (Mitigations :     DOM.Core.Node;
       Mask        : out Interfaces.Unsigned_64)
    is
    begin
@@ -59,19 +59,18 @@ is
       declare
          Requires : constant DOM.Core.Node_List := XPath_Query
            (N     => Mitigations,
-            XPath => "archCapabilities/require");
+            XPath => "archCapabilities/*");
       begin
          for I in 0 .. DOM.Core.Nodes.Length (List => Requires) - 1 loop
             declare
-               Node   : constant DOM.Core.Node
+               Node : constant DOM.Core.Node
                  := DOM.Core.Nodes.Item (List  => Requires,
                                          Index => I);
-               Name   : constant String := DOM.Core.Elements.Get_Attribute
-                 (Elem => Node,
-                  Name => "bit");
-               Bit    : constant Interfaces.Unsigned_64
+               Name : constant String := DOM.Core.Nodes.Node_Name
+                 (N => Node);
+               Bit  : constant Interfaces.Unsigned_64
                  := Shift_Left (Value  => 1,
-                                Amount => Spec.Utils.Arch_Cap_Bit
+                                Amount => Utils.Arch_Cap_Bit
                                   (Name => Name));
             begin
                Mask := Mask or Bit;

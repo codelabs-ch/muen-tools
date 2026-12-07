@@ -3,7 +3,7 @@
      <mitigations>                                                                                                                                   |      <mitigations>
       <mcu minRevision="16#14#"/>                                                                                                                    |       <mcu minRevision="16#14#"/>
       <archCapabilities>                                                                                                                             |       <archCapabilities>
-       <require bit="RDCL_NO"/>                                                                                                                      |        <require bit="RDCL_NO"/>
+       <RDCL_NO/>                                                                                                                                    |        <RDCL_NO/>
       </archCapabilities>                                                                                                                            |       </archCapabilities>
       <init>                                                                                                                                         |       <init>
        <eibrs enable="true"/>                                                                                                                        |        <eibrs enable="true"/>
