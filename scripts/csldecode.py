@@ -99,7 +99,7 @@ with open(args.img_src, "rb") as img_src:
             break
         cmd = int.from_bytes(data, "little")
 
-        if cmd <= len(CMDS):
+        if cmd < len(CMDS):
             cmd_str = CMDS[cmd]
         elif cmd in range(60000, 65536):
             cmd_str = "VENDOR_SPECIFIC"
