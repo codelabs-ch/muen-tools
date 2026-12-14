@@ -14,7 +14,6 @@ with System.Assertions;
 --  This section can be used to add with clauses if necessary.
 --
 --  end read only
-with Muxml;
 with Muxml.Utils;
 with Mucfgcheck.Validation_Errors;
 --  begin read only
@@ -41,86 +40,60 @@ package body Mucfgcheck.Mitigations.Test_Data.Tests is
       pragma Unreferenced (Gnattest_T);
 
       Data : Muxml.XML_Data_Type;
+
+      ----------------------------------------------------------------------
+
+      function Unimplemented_Message
+        (Mitigation : String;
+         Mode       : String := "")
+         return String
+      is
+         Suffix : constant String
+           := (if Mode'Length > 0 then " (mode '" & Mode & "')" else "");
+      begin
+         return "Mitigation '" & Mitigation & "'" & Suffix
+           & " is enabled but not implemented for the x86_64 kernel";
+      end Unimplemented_Message;
    begin
       Muxml.Parse (Data => Data,
                    Kind => Muxml.Format_B,
                    File => "data/test_policy.xml");
 
-      --  Positive test: the mitigation policy is disabled (enable="false"),
-      --  so nothing is checked or enforced.
+      --  Disabled policy: nothing is checked or enforced.
 
       Check_Implementation (XML_Data => Data);
       Assert (Condition => Validation_Errors.Is_Empty,
-              Message   => "Unexpected error in positive test");
+              Message   => "Unexpected error with disabled policy");
 
-      --  Enabled mitigation sequences are not implemented by the kernel.
+      --  Unimplemented sequences are rejected.
 
       Muxml.Utils.Set_Attribute
         (Doc   => Data.Doc,
          XPath => "/system/hardware/processor/x86_64/mitigations",
          Name  => "enable",
          Value => "true");
-
-      Check_Implementation (XML_Data => Data);
-      Assert (Condition => Validation_Errors.Contains
-              (Msg => "Mitigation 'eibrs' is enabled but not implemented "
-               & "for the x86_64 target kernel"),
-              Message   => "Exception mismatch (eibrs)");
-      Assert (Condition => Validation_Errors.Contains
-              (Msg => "Mitigation 'rsbStuffing' (mode 'singleCall') is "
-               & "enabled but not implemented for the x86_64 target kernel"),
-              Message   => "Exception mismatch (rsbStuffing)");
-
-      --  fullFill32, bhbLoop, ibpb, verw, l1dFlush and ibrsLegacy are
-      --  implemented: flipping the mode clears the rsbStuffing error, only
-      --  eibrs is still rejected.
-
-      Validation_Errors.Clear;
       Muxml.Utils.Set_Attribute
         (Doc   => Data.Doc,
-         XPath => "/system/hardware/processor/x86_64/mitigations/"
-         & "vmExit/rsbStuffing",
-         Name  => "mode",
-         Value => "fullFill32");
+         XPath => "/system/hardware/processor/x86_64/mitigations/init/"
+         & "bhiDisS",
+         Name  => "enable",
+         Value => "true");
 
       Check_Implementation (XML_Data => Data);
       Assert (Condition => Validation_Errors.Contains
-              (Msg => "Mitigation 'eibrs' is enabled but not implemented "
-               & "for the x86_64 target kernel"),
-              Message   => "Exception mismatch after mode flip (eibrs)");
-      Assert
-        (Condition => not Validation_Errors.Contains
-         (Msg => "Mitigation 'rsbStuffing' (mode 'fullFill32') is "
-          & "enabled but not implemented for the x86_64 target kernel"),
-         Message   => "fullFill32 reported as not implemented");
-      Assert
-        (Condition => not Validation_Errors.Contains
-         (Msg => "Mitigation 'bhbLoop' is enabled but not implemented "
-          & "for the x86_64 target kernel"),
-         Message   => "bhbLoop reported as not implemented");
-      Assert
-        (Condition => not Validation_Errors.Contains
-         (Msg => "Mitigation 'ibpb' is enabled but not implemented "
-          & "for the x86_64 target kernel"),
-         Message   => "ibpb reported as not implemented");
-      Assert
-        (Condition => not Validation_Errors.Contains
-         (Msg => "Mitigation 'verw' is enabled but not implemented "
-          & "for the x86_64 target kernel"),
-         Message   => "verw reported as not implemented");
-      Assert
-        (Condition => not Validation_Errors.Contains
-         (Msg => "Mitigation 'l1dFlush' is enabled but not implemented "
-          & "for the x86_64 target kernel"),
-         Message   => "l1dFlush reported as not implemented");
-      Assert
-        (Condition => not Validation_Errors.Contains
-         (Msg => "Mitigation 'ibrsLegacy' is enabled but not implemented "
-          & "for the x86_64 target kernel"),
-         Message   => "ibrsLegacy reported as not implemented");
+              (Msg => Unimplemented_Message (Mitigation => "eibrs")),
+              Message   => "eibrs not reported as unimplemented");
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => Unimplemented_Message (Mitigation => "bhiDisS")),
+              Message   => "bhiDisS not reported as unimplemented");
+      Assert (Condition => Validation_Errors.Contains
+              (Msg => Unimplemented_Message
+                (Mitigation => "rsbStuffing",
+                 Mode       => "singleCall")),
+              Message   => "singleCall not reported as unimplemented");
 
-      --  Only implemented sequences remain enabled (rsbStuffing fullFill32,
-      --  bhbLoop, ibpb, verw, l1dFlush and ibrsLegacy): no errors.
+      --  Only implemented sequences remain: eibrs and bhiDisS disabled,
+      --  fullFill32.
 
       Validation_Errors.Clear;
       Muxml.Utils.Set_Attribute
@@ -128,6 +101,18 @@ package body Mucfgcheck.Mitigations.Test_Data.Tests is
          XPath => "/system/hardware/processor/x86_64/mitigations/init/eibrs",
          Name  => "enable",
          Value => "false");
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/hardware/processor/x86_64/mitigations/init/"
+         & "bhiDisS",
+         Name  => "enable",
+         Value => "false");
+      Muxml.Utils.Set_Attribute
+        (Doc   => Data.Doc,
+         XPath => "/system/hardware/processor/x86_64/mitigations/"
+         & "vmExit/rsbStuffing",
+         Name  => "mode",
+         Value => "fullFill32");
 
       Check_Implementation (XML_Data => Data);
       Assert (Condition => Validation_Errors.Is_Empty,
