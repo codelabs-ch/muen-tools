@@ -38,6 +38,11 @@ is
    --  Add missing elements of given platform section.
    procedure Add_Missing_PL_Elements (PL_Node : DOM.Core.Node);
 
+   --  Ensure that an optional <mitigations> element is located before the
+   --  mandatory <kernelDiagnostics> element in the platform section.
+   procedure Ensure_PL_Mitigations_Order
+     (Policy : in out Muxml.XML_Data_Type);
+
    --  Merge specified file into given policy as section specified by name. The
    --  given tags are treated as list elements during merge. If the section is
    --  missing in the policy, a new element is inserted before the given
@@ -83,7 +88,9 @@ is
    begin
       Muxml.Utils.Add_Child
         (Parent     => PL_Node,
-         Child_Name => "mappings");
+         Child_Name => "mappings",
+         Ref_Names  => (1 => U ("mitigations"),
+                        2 => U ("kernelDiagnostics")));
 
       Mappings := Muxml.Utils.Get_Element
         (Doc   => PL_Node,
@@ -97,6 +104,32 @@ is
          Child_Name => "aliases",
          Ref_Names  => (1 => U ("classes")));
    end Add_Missing_PL_Elements;
+
+   -------------------------------------------------------------------------
+
+   procedure Ensure_PL_Mitigations_Order
+     (Policy : in out Muxml.XML_Data_Type)
+   is
+      use type DOM.Core.Node;
+
+      Platform    : constant DOM.Core.Node := Muxml.Utils.Get_Element
+        (Doc   => Policy.Doc,
+         XPath => "/system/platform");
+      Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
+        (Doc   => Platform,
+         XPath => "mitigations");
+      Diagnostics : constant DOM.Core.Node := Muxml.Utils.Get_Element
+        (Doc   => Platform,
+         XPath => "kernelDiagnostics");
+      Dummy       : DOM.Core.Node;
+   begin
+      if Mitigations /= null and then Diagnostics /= null then
+         Dummy := DOM.Core.Nodes.Insert_Before
+           (N         => Platform,
+            New_Child => Mitigations,
+            Ref_Child => Diagnostics);
+      end if;
+   end Ensure_PL_Mitigations_Order;
 
    -------------------------------------------------------------------------
 
@@ -169,6 +202,7 @@ is
          Section_Ref_Names => (1 => U ("memory")),
          Add_Missing_Elems => Add_Missing_PL_Elements'Access,
          Add_Location      => Add_Location);
+      Ensure_PL_Mitigations_Order (Policy => Policy);
    end Merge_Platform;
 
    -------------------------------------------------------------------------
