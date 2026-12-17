@@ -78,9 +78,24 @@ package body Spec.Skp_Mitigations_H.Test_Data.Tests is
             (Source  => Content,
              Pattern => "#define SK_MIT_BHB_LOOP 1") > 0,
             Message   => "bhbLoop define missing");
+         Assert
+           (Condition => Ada.Strings.Fixed.Index
+            (Source  => Content,
+             Pattern => "#define SK_MIT_BHI_DIS_S 0") > 0,
+            Message   => "bhiDisS disabled define missing");
+         Assert
+           (Condition => Ada.Strings.Fixed.Index
+            (Source  => Content,
+             Pattern => "#define SK_MIT_VERW 0") > 0,
+            Message   => "verw disabled define missing");
+         Assert
+           (Condition => Ada.Strings.Fixed.Index
+            (Source  => Content,
+             Pattern => "#define SK_MIT_RSB_STUFFING_FULLFILL32 0") > 0,
+            Message   => "fullFill32 disabled define missing");
       end;
 
-      --  A disabled policy emits no selection defines.
+      --  A disabled policy emits all selection defines with value 0.
 
       Muxml.Utils.Set_Attribute
         (Doc   => Policy.Doc,
@@ -95,8 +110,13 @@ package body Spec.Skp_Mitigations_H.Test_Data.Tests is
          Assert
            (Condition => Ada.Strings.Fixed.Index
             (Source  => Content,
-             Pattern => "#define SK_MIT") = 0,
-            Message   => "Disabled policy still emits selection defines");
+             Pattern => "#define SK_MIT_EIBRS 0") > 0,
+            Message   => "Disabled policy eibrs define missing");
+         Assert
+           (Condition => Ada.Strings.Fixed.Index
+            (Source  => Content,
+             Pattern => "#define SK_MIT_RSB_STUFFING_SINGLECALL 0") > 0,
+            Message   => "Disabled policy singleCall define missing");
       end;
 
       Ada.Directories.Delete_Tree (Directory => Output_Dir);
