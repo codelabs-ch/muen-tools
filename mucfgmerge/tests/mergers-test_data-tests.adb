@@ -14,6 +14,7 @@ with System.Assertions;
 --  This section can be used to add with clauses if necessary.
 --
 --  end read only
+with Ada.Strings.Fixed;
 
 --  begin read only
 --  end read only
@@ -285,9 +286,51 @@ package body Mergers.Test_Data.Tests is
 
          Ada.Directories.Delete_File (Name => Filename);
       end Merge_Platform_Null;
+
+      ----------------------------------------------------------------------
+
+      procedure Merge_Platform_Mitigations
+      is
+         Filename : constant String
+           := "obj/merged_platform_mitigations.xml";
+
+         Policy : Muxml.XML_Data_Type;
+      begin
+         Muxml.Parse (Data => Policy,
+                      Kind => Muxml.None,
+                      File => "data/test_policy_platform_mitigations.xml");
+         Merge_Platform (Policy        => Policy,
+                         Platform_File => "data/platform.xml");
+         Muxml.Write (Data => Policy,
+                      Kind => Muxml.None,
+                      File => Filename);
+
+         declare
+            Content : constant String := Test_Utils.Read_File
+              (Filename => Filename);
+            Mappings_Index : constant Natural
+              := Ada.Strings.Fixed.Index (Source  => Content,
+                                          Pattern => "<mappings");
+            Mitigations_Index : constant Natural
+              := Ada.Strings.Fixed.Index (Source  => Content,
+                                          Pattern => "<mitigations");
+            Diagnostics_Index : constant Natural
+              := Ada.Strings.Fixed.Index (Source  => Content,
+                                          Pattern => "<kernelDiagnostics");
+         begin
+            Assert (Condition => Mappings_Index > 0
+                      and then Mappings_Index < Mitigations_Index
+                      and then Mitigations_Index < Diagnostics_Index,
+                    Message   => "Platform child order incorrect: "
+                      & Filename);
+         end;
+
+         Ada.Directories.Delete_File (Name => Filename);
+      end Merge_Platform_Mitigations;
    begin
       Merge_Platform;
       Merge_Platform_Null;
+      Merge_Platform_Mitigations;
 --  begin read only
    end Test_Merge_Platform;
 --  end read only
