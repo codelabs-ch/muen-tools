@@ -16,7 +16,6 @@
 --  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 --
 
-with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 
 with DOM.Core.Elements;
@@ -40,23 +39,22 @@ is
 
    --  Append the selection defines of the given mitigations section.
    procedure Append_Defines
-     (Mitigations : DOM.Core.Node;
-      Section     : String;
-      Defines     : in out Unbounded_String);
+     (Mitigations    :     DOM.Core.Node;
+      Section        :     String;
+      Policy_Enabled :     Boolean;
+      Defines        : in out Unbounded_String);
 
-   --  Return the selection define of the given mitigation leaf (element
-   --  and, for rsbStuffing, mode), e.g. "SK_MIT_RSB_STUFFING_FULLFILL32".
-   function Selection_Define
-     (Element : String;
-      Mode    : String)
-      return String;
+   --  Return the base selection define of the given mitigation leaf,
+   --  e.g. "SK_MIT_RSB_STUFFING".
+   function Selection_Define (Element : String) return String;
 
    -------------------------------------------------------------------------
 
    procedure Append_Defines
-     (Mitigations : DOM.Core.Node;
-      Section     : String;
-      Defines     : in out Unbounded_String)
+     (Mitigations    :     DOM.Core.Node;
+      Section        :     String;
+      Policy_Enabled :     Boolean;
+      Defines        : in out Unbounded_String)
    is
       Leaves : constant DOM.Core.Node_List := XPath_Query
         (N     => Mitigations,
@@ -73,16 +71,26 @@ is
               := DOM.Core.Elements.Get_Attribute
                 (Elem => Leaf,
                  Name => "mode");
-            Enabled : constant Boolean := Boolean'Value
-              (DOM.Core.Elements.Get_Attribute
-                (Elem => Leaf,
-                 Name => "enable"));
+            Enabled : constant Boolean := Policy_Enabled
+              and then Boolean'Value
+                (DOM.Core.Elements.Get_Attribute
+                  (Elem => Leaf,
+                   Name => "enable"));
+            Define : constant String := Selection_Define (Element => Element);
          begin
-            if Enabled then
-               Defines := Defines & "#define "
-                 & Selection_Define (Element => Element,
-                                     Mode    => Mode)
-                 & " 1" & ASCII.LF;
+            if Element = "rsbStuffing" then
+               Defines := Defines
+                 & "#define " & Define & "_FULLFILL32 "
+                 & (if Enabled and then Mode = "fullFill32"
+                    then "1" else "0")
+                 & ASCII.LF
+                 & "#define " & Define & "_SINGLECALL "
+                 & (if Enabled and then Mode = "singleCall"
+                    then "1" else "0")
+                 & ASCII.LF;
+            else
+               Defines := Defines & "#define " & Define & " "
+                 & (if Enabled then "1" else "0") & ASCII.LF;
             end if;
          end;
       end loop;
@@ -90,19 +98,10 @@ is
 
    -------------------------------------------------------------------------
 
-   function Selection_Define
-     (Element : String;
-      Mode    : String)
-      return String
+   function Selection_Define (Element : String) return String
    is
-      Value : constant String := "SK_MIT_"
-        & Mutools.Utils.To_Upper_Snake (Str => Element);
    begin
-      if Element = "rsbStuffing" then
-         return Value & "_"
-           & Ada.Characters.Handling.To_Upper (Item => Mode);
-      end if;
-      return Value;
+      return "SK_MIT_" & Mutools.Utils.To_Upper_Snake (Str => Element);
    end Selection_Define;
 
    -------------------------------------------------------------------------
@@ -129,22 +128,19 @@ is
          Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
            (Doc   => Policy.Doc,
             XPath => "/system/hardware/processor/x86_64/mitigations");
-         Enabled     : constant Boolean := Boolean'Value
+         Policy_Enabled : constant Boolean := Boolean'Value
            (DOM.Core.Elements.Get_Attribute
              (Elem => Mitigations,
               Name => "enable"));
       begin
-         if Enabled then
-            Append_Defines (Mitigations => Mitigations,
-                            Section     => "init",
-                            Defines     => Defines);
-            Append_Defines (Mitigations => Mitigations,
-                            Section     => "vmEntry",
-                            Defines     => Defines);
-            Append_Defines (Mitigations => Mitigations,
-                            Section     => "vmExit",
-                            Defines     => Defines);
-         end if;
+         Append_Defines (Mitigations    => Mitigations,
+                         Section        => "init",
+                         Policy_Enabled => Policy_Enabled,
+                         Defines        => Defines);
+         Append_Defines (Mitigations    => Mitigations,
+                         Section        => "vmExit",
+                         Policy_Enabled => Policy_Enabled,
+                         Defines        => Defines);
       end;
 
       Mutools.Templates.Replace
