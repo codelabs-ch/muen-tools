@@ -3,7 +3,6 @@
  <xs:include schemaLocation="types.xsd"/>
  <xs:include schemaLocation="config.xsd"/>
  <xs:include schemaLocation="hardware.xsd"/>
- <xs:include schemaLocation="hardware_cpu_base.xsd"/>
  <xs:include schemaLocation="devices.xsd"/>
  <xs:include schemaLocation="events.xsd"/>
  <xs:include schemaLocation="memory.xsd"/>
@@ -12,6 +11,7 @@
  <xs:include schemaLocation="system_src/memory.xsd"/>
  <xs:include schemaLocation="system_src/devices.xsd"/>
  <xs:include schemaLocation="system_src/events.xsd"/>
+ <xs:include schemaLocation="system_src/hardware_cpu.xsd"/>
  <xs:include schemaLocation="system_src/hardware_misc.xsd"/>
  <xs:include schemaLocation="system_src/components.xsd"/>
  <xs:include schemaLocation="system_src/vcpu.xsd"/>
