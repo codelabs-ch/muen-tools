@@ -19,7 +19,6 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 
-with DOM.Core.Documents;
 with DOM.Core.Documents.Local;
 with DOM.Core.Elements;
 with DOM.Core.Nodes;
@@ -28,6 +27,7 @@ with DOM.Core.Append_Node;
 with McKae.XML.XPath.XIA;
 
 with Muxml.Utils;
+with Mucfgcheck.Validation_Errors;
 with Mutools.XML_Utils;
 
 with Mulog;
@@ -660,11 +660,17 @@ is
       --  <mitigations> settings and the platform override are only defined for
       --  the x86_64 architecture.
       if Mutools.XML_Utils.Is_Arm64 (Policy => Data) then
+         if Override /= null then
+            Mucfgcheck.Validation_Errors.Insert
+              (Msg   => "Platform <mitigations> override is not supported "
+                 & "for ARMv8-A",
+               Fatal => True);
+         end if;
          return;
       end if;
 
-      --  The resolved policy is always the effective form: the hardware
-      --  facts carry no enable switch, the default is enabled.
+      --  Set the default mitigation policy of the hardware to enabled. It may
+      --  be overridden by the platform.
       DOM.Core.Elements.Set_Attribute
         (Elem  => Base,
          Name  => "enable",

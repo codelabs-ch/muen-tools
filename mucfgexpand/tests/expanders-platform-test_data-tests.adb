@@ -16,6 +16,7 @@ with System.Assertions;
 --  end read only
 with DOM.Core;
 with Muxml.Utils;
+with Mucfgcheck.Validation_Errors;
 --  begin read only
 --  end read only
 package body Expanders.Platform.Test_Data.Tests is
@@ -298,11 +299,39 @@ package body Expanders.Platform.Test_Data.Tests is
                  Message   => "Platform mitigations directive not removed");
       end Override_Explicit_Enable;
 
+      ----------------------------------------------------------------------
+
+      procedure Arm64_Override
+      is
+         Policy : Muxml.XML_Data_Type;
+      begin
+         Mucfgcheck.Validation_Errors.Clear;
+
+         Muxml.Parse (Data => Policy,
+                      Kind => Muxml.None,
+                      File => "data/policy_mitigations_arm64_override.xml");
+         begin
+            Resolve_Mitigations (Data => Policy);
+            Assert (Condition => False,
+                    Message   => "Exception expected for ARM64 override");
+
+         exception
+            when Mucfgcheck.Validation_Errors.Validation_Error =>
+               Assert (Condition => Mucfgcheck.Validation_Errors.Contains
+                         (Msg => "Platform <mitigations> override is not "
+                            & "supported for ARMv8-A"),
+                       Message => "Exception message mismatch");
+         end;
+
+         Mucfgcheck.Validation_Errors.Clear;
+      end Arm64_Override;
+
    begin
       Override;
       Disable;
       Inherit;
       Override_Explicit_Enable;
+      Arm64_Override;
 --  begin read only
    end Test_Resolve_Mitigations;
 --  end read only
