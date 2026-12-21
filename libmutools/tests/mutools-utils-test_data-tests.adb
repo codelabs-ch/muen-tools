@@ -275,6 +275,32 @@ package body Mutools.Utils.Test_Data.Tests is
 
 
 --  begin read only
+   procedure Test_To_Upper_Snake (Gnattest_T : in out Test);
+   procedure Test_To_Upper_Snake_0afd27 (Gnattest_T : in out Test) renames Test_To_Upper_Snake;
+--  id:2.2/0afd27e0dcc3d7fb/To_Upper_Snake/1/0/
+   procedure Test_To_Upper_Snake (Gnattest_T : in out Test) is
+--  end read only
+
+      pragma Unreferenced (Gnattest_T);
+
+   begin
+      Assert (Condition => To_Upper_Snake (Str => "bhbLoop") = "BHB_LOOP",
+              Message   => "Upper snake mismatch (1)");
+      Assert (Condition => To_Upper_Snake (Str => "eibrs") = "EIBRS",
+              Message   => "Upper snake mismatch (2)");
+      Assert (Condition => To_Upper_Snake (Str => "bhiDisS") = "BHI_DIS_S",
+              Message   => "Upper snake mismatch (3)");
+      Assert
+        (Condition => To_Upper_Snake (Str => "rsbStuffing") = "RSB_STUFFING",
+         Message   => "Upper snake mismatch (4)");
+      Assert (Condition => To_Upper_Snake (Str => "") = "",
+              Message   => "Upper snake mismatch (empty)");
+--  begin read only
+   end Test_To_Upper_Snake;
+--  end read only
+
+
+--  begin read only
    procedure Test_Decode_Entity_Name (Gnattest_T : in out Test);
    procedure Test_Decode_Entity_Name_ec79f4 (Gnattest_T : in out Test) renames Test_Decode_Entity_Name;
 --  id:2.2/ec79f4ba16a29875/Decode_Entity_Name/1/0/

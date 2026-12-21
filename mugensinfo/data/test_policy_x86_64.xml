@@ -7,6 +7,26 @@
   <processor cpuCores="1">
    <x86_64 bspApicId="0" tscFrequency="2900123" vmxTimerRate="5">
     <cpu apicId="0" cpuId="0"/>
+    <mitigations enable="true">
+     <mcu minRevision="16#14#"/>
+     <archCapabilities>
+      <RDCL_NO/>
+     </archCapabilities>
+     <init>
+      <eibrs enable="true"/>
+      <bhiDisS enable="false"/>
+     </init>
+     <vmEntry>
+      <ibpb enable="true"/>
+      <verw enable="false"/>
+      <l1dFlush enable="false"/>
+     </vmEntry>
+     <vmExit>
+      <ibrsLegacy enable="false"/>
+      <rsbStuffing enable="true" mode="singleCall"/>
+      <bhbLoop enable="true"/>
+     </vmExit>
+    </mitigations>
    </x86_64>
   </processor>
   <memory>

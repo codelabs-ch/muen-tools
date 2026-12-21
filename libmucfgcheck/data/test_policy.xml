@@ -11,6 +11,26 @@
     <cpu apicId="2" cpuId="1"/>
     <cpu apicId="4" cpuId="2"/>
     <cpu apicId="6" cpuId="3"/>
+    <mitigations enable="false">
+     <mcu minRevision="16#14#"/>
+     <archCapabilities>
+      <RDCL_NO/>
+     </archCapabilities>
+     <init>
+      <eibrs enable="true"/>
+      <bhiDisS enable="false"/>
+     </init>
+     <vmEntry>
+      <ibpb enable="true"/>
+      <verw enable="true"/>
+      <l1dFlush enable="true"/>
+     </vmEntry>
+     <vmExit>
+      <ibrsLegacy enable="true"/>
+      <rsbStuffing enable="true" mode="singleCall"/>
+      <bhbLoop enable="true"/>
+     </vmExit>
+    </mitigations>
    </x86_64>
   </processor>
   <memory>

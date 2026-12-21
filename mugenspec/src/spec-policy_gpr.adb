@@ -19,6 +19,11 @@
 with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 
+with DOM.Core.Elements;
+with DOM.Core.Nodes;
+
+with McKae.XML.XPath.XIA;
+
 with Muxml.Utils;
 
 with Mulog;
@@ -32,6 +37,8 @@ with String_Templates;
 package body Spec.Policy_Gpr
 is
 
+   use McKae.XML.XPath.XIA;
+
    -------------------------------------------------------------------------
 
    procedure Write
@@ -41,19 +48,39 @@ is
       Filename : constant String := Output_Dir & "/" & "policy.gpr";
       Tmpl     : Mutools.Templates.Template_Type;
 
+      Mitigations : constant DOM.Core.Node := Muxml.Utils.Get_Element
+        (Doc   => Policy.Doc,
+         XPath => "/system/hardware/processor/x86_64/mitigations");
+
       --  Returns the configured debug device type as string.
       function Get_Debug_Device_Type return String;
 
       --  Returns all valid diagnostics device kinds as string.
       function Get_Diagnostics_Kind return String;
 
+      --  Returns the string "True" if the enabled mitigation policy requires
+      --  IA32_ARCH_CAPABILITIES to be checked and "False" otherwise.
+      function Has_Arch_Cap_Check return String;
+
       --  Returns the string "True" if the microcode update facility should be
       --  active and "False" otherwise.
       function Has_MCU return String;
 
+      --  Returns the string "True" if the transient-execution mitigation
+      --  policy is enabled and "False" otherwise.
+      function Has_Mitigations return String;
+
       --  Returns the string "True" if the scheduling plan has multiple major
       --  frames and "False" otherwise.
       function Has_Multiple_Major_Frames return String;
+
+      --  Returns the string "True" if the given vmEntry mitigation leaf is
+      --  enabled and "False" otherwise.
+      function Has_VM_Entry_Leaf (Name : String) return String;
+
+      --  Returns the string "True" if the given vmExit mitigation leaf is
+      --  enabled and "False" otherwise.
+      function Has_VM_Exit_Leaf (Name : String) return String;
 
       ----------------------------------------------------------------------
 
@@ -92,6 +119,25 @@ is
 
       ----------------------------------------------------------------------
 
+      function Has_Arch_Cap_Check return String
+      is
+         Requires : constant DOM.Core.Node_List := XPath_Query
+           (N     => Mitigations,
+            XPath => "archCapabilities/*");
+      begin
+         --  Disabled policy or no required bits: no ARCH_CAP check.
+         if DOM.Core.Elements.Get_Attribute
+             (Elem => Mitigations,
+              Name => "enable") = "false"
+           or else DOM.Core.Nodes.Length (List => Requires) = 0
+         then
+            return "False";
+         end if;
+         return "True";
+      end Has_Arch_Cap_Check;
+
+      ----------------------------------------------------------------------
+
       function Has_MCU return String
       is
       begin
@@ -102,6 +148,20 @@ is
 
       ----------------------------------------------------------------------
 
+      function Has_Mitigations return String
+      is
+      begin
+         if DOM.Core.Elements.Get_Attribute
+           (Elem => Mitigations,
+            Name => "enable") = "false"
+         then
+            return "False";
+         end if;
+         return "True";
+      end Has_Mitigations;
+
+      ----------------------------------------------------------------------
+
       function Has_Multiple_Major_Frames return String
       is
       begin
@@ -109,6 +169,44 @@ is
            (Str => Mutools.XML_Utils.Has_Multiple_Major_Frames
               (Data => Policy)'Img);
       end Has_Multiple_Major_Frames;
+
+      ----------------------------------------------------------------------
+
+      function Has_VM_Entry_Leaf (Name : String) return String
+      is
+         Leaf : constant DOM.Core.Node := Muxml.Utils.Get_Element
+           (Doc   => Mitigations,
+            XPath => "vmEntry/" & Name);
+         Enabled : constant Boolean :=
+           DOM.Core.Elements.Get_Attribute
+             (Elem => Mitigations,
+              Name => "enable") /= "false"
+           and then DOM.Core.Elements.Get_Attribute
+             (Elem => Leaf,
+              Name => "enable") = "true";
+      begin
+         return Mutools.Utils.To_Ada_Identifier
+           (Str => Enabled'Img);
+      end Has_VM_Entry_Leaf;
+
+      ----------------------------------------------------------------------
+
+      function Has_VM_Exit_Leaf (Name : String) return String
+      is
+         Leaf : constant DOM.Core.Node := Muxml.Utils.Get_Element
+           (Doc   => Mitigations,
+            XPath => "vmExit/" & Name);
+         Enabled : constant Boolean :=
+           DOM.Core.Elements.Get_Attribute
+             (Elem => Mitigations,
+              Name => "enable") /= "false"
+           and then DOM.Core.Elements.Get_Attribute
+             (Elem => Leaf,
+              Name => "enable") = "true";
+      begin
+         return Mutools.Utils.To_Ada_Identifier
+           (Str => Enabled'Img);
+      end Has_VM_Exit_Leaf;
    begin
       Mulog.Log (Msg => "Writing policy project file to '" & Filename & "'");
 
@@ -127,6 +225,30 @@ is
         (Template => Tmpl,
          Pattern  => "__mcu_enabled__",
          Content  => Has_MCU);
+      Mutools.Templates.Replace
+        (Template => Tmpl,
+         Pattern  => "__mitigations_enabled__",
+         Content  => Has_Mitigations);
+      Mutools.Templates.Replace
+        (Template => Tmpl,
+         Pattern  => "__archcap_check_enabled__",
+         Content  => Has_Arch_Cap_Check);
+      Mutools.Templates.Replace
+        (Template => Tmpl,
+         Pattern  => "__vm_entry_ibpb_enabled__",
+         Content  => Has_VM_Entry_Leaf (Name => "ibpb"));
+      Mutools.Templates.Replace
+        (Template => Tmpl,
+         Pattern  => "__vm_entry_verw_enabled__",
+         Content  => Has_VM_Entry_Leaf (Name => "verw"));
+      Mutools.Templates.Replace
+        (Template => Tmpl,
+         Pattern  => "__vm_entry_l1dflush_enabled__",
+         Content  => Has_VM_Entry_Leaf (Name => "l1dFlush"));
+      Mutools.Templates.Replace
+        (Template => Tmpl,
+         Pattern  => "__vm_exit_ibrslegacy_enabled__",
+         Content  => Has_VM_Exit_Leaf (Name => "ibrsLegacy"));
       Mutools.Templates.Replace
         (Template => Tmpl,
          Pattern  => "__multiple_major_frames__",

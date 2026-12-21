@@ -50,9 +50,14 @@ package body Spec.Generator.Test_Data.Tests is
       Evts_Spec_H : constant String := "skp-events.ads";
       Evts_Spec_B : constant String := "skp-events.adb";
       Policy_GPR  : constant String := "policy.gpr";
+      Mitig_H     : constant String := "sk-mitigations.h";
+      Mitig_Spec  : constant String := "skp-mitigations.ads";
+      MCU_Spec    : constant String := "skp-mcu.ads";
 
-      Policy     : Muxml.XML_Data_Type;
-      Output_Dir : constant String := "obj/test-generator-write-specs/";
+      Policy           : Muxml.XML_Data_Type;
+      Output_Dir       : constant String := "obj/test-generator-write-specs/";
+      Arm64_Output_Dir : constant String :=
+        "obj/test-generator-write-arm64/";
    begin
       if not Ada.Directories.Exists (Name => Output_Dir) then
          Ada.Directories.Create_Directory (New_Directory => Output_Dir);
@@ -101,6 +106,35 @@ package body Spec.Generator.Test_Data.Tests is
       Assert (Condition => Ada.Directories.Exists
               (Name => Output_Dir & Policy_GPR),
               Message   => "Policy GPR missing");
+      Assert (Condition => Ada.Directories.Exists
+              (Name => Output_Dir & Mitig_H),
+              Message   => "Mitigation selection header missing");
+      Assert (Condition => Ada.Directories.Exists
+              (Name => Output_Dir & Mitig_Spec),
+              Message   => "Mitigation spec missing");
+      Assert (Condition => Ada.Directories.Exists
+              (Name => Output_Dir & MCU_Spec),
+              Message   => "MCU spec missing");
+
+      --  ARMv8-A does not use the x86_64 policy project file.
+
+      if not Ada.Directories.Exists (Name => Arm64_Output_Dir) then
+         Ada.Directories.Create_Directory
+           (New_Directory => Arm64_Output_Dir);
+      end if;
+      declare
+         Arm64_Policy : Muxml.XML_Data_Type;
+      begin
+         Muxml.Parse (Data => Arm64_Policy,
+                      Kind => Muxml.Format_B,
+                      File => "data/test_policy-armv8a.xml");
+         Write (Output_Dir => Arm64_Output_Dir,
+                Policy     => Arm64_Policy);
+         Assert (Condition => not Ada.Directories.Exists
+                   (Name => Arm64_Output_Dir & Policy_GPR),
+                 Message   => "ARM64 policy.gpr unexpectedly generated");
+      end;
+      Ada.Directories.Delete_Tree (Directory => Arm64_Output_Dir);
 
       Ada.Directories.Delete_Tree (Directory => Output_Dir);
 --  begin read only

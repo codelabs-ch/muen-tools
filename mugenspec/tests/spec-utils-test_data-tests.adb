@@ -14,6 +14,7 @@ with System.Assertions;
 --  This section can be used to add with clauses if necessary.
 --
 --  end read only
+with Ada.Exceptions;
 with Muxml.Utils;
 --  begin read only
 --  end read only
@@ -188,6 +189,69 @@ package body Spec.Utils.Test_Data.Tests is
       end;
 --  begin read only
    end Test_Requires_MCU;
+--  end read only
+
+
+--  begin read only
+   procedure Test_Arch_Cap_Bit (Gnattest_T : in out Test);
+   procedure Test_Arch_Cap_Bit_b8e503 (Gnattest_T : in out Test) renames Test_Arch_Cap_Bit;
+--  id:2.2/b8e503a8b0fdb36f/Arch_Cap_Bit/1/0/
+   procedure Test_Arch_Cap_Bit (Gnattest_T : in out Test) is
+--  end read only
+
+      pragma Unreferenced (Gnattest_T);
+
+   begin
+      Assert (Condition => Arch_Cap_Bit ("RDCL_NO") = 0,
+              Message   => "RDCL_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("IBRS_ALL") = 1,
+              Message   => "IBRS_ALL bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("SKIP_L1DFL_VMENTRY") = 3,
+              Message   => "SKIP_L1DFL_VMENTRY bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("SSB_NO") = 4,
+              Message   => "SSB_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("MDS_NO") = 5,
+              Message   => "MDS_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("IF_PSCHANGE_MC_NO") = 6,
+              Message   => "IF_PSCHANGE_MC_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("TAA_NO") = 8,
+              Message   => "TAA_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("SBDR_SSDP_NO") = 13,
+              Message   => "SBDR_SSDP_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("FBSDP_NO") = 14,
+              Message   => "FBSDP_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("PSDP_NO") = 15,
+              Message   => "PSDP_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("FB_CLEAR") = 17,
+              Message   => "FB_CLEAR bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("BHI_NO") = 20,
+              Message   => "BHI_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("PBRSB_NO") = 24,
+              Message   => "PBRSB_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("GDS_CTRL") = 25,
+              Message   => "GDS_CTRL bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("GDS_NO") = 26,
+              Message   => "GDS_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("RFDS_NO") = 27,
+              Message   => "RFDS_NO bit mismatch");
+      Assert (Condition => Arch_Cap_Bit ("RFDS_CLEAR") = 28,
+              Message   => "RFDS_CLEAR bit mismatch");
+
+      begin
+         declare
+            Unused_Bit : constant Natural := Arch_Cap_Bit ("UNKNOWN");
+         begin
+            Assert (Condition => False,
+                    Message   => "Unknown archCapabilities bit accepted");
+         end;
+      exception
+         when E : Constraint_Error =>
+            Assert (Condition => Ada.Exceptions.Exception_Message (E) =
+                      "Unknown archCapabilities bit: UNKNOWN",
+                    Message   => "Unexpected exception message");
+      end;
+--  begin read only
+   end Test_Arch_Cap_Bit;
 --  end read only
 
 --  begin read only

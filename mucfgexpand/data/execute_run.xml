@@ -7,6 +7,26 @@
    <x86_64 bspApicId="2" tscFrequency="2900000" vmxTimerRate="5">
     <cpu apicId="0" cpuId="1"/>
     <cpu apicId="2" cpuId="0"/>
+    <mitigations enable="true">
+     <mcu minRevision="16#14#"/>
+     <archCapabilities>
+      <RDCL_NO/>
+     </archCapabilities>
+     <init>
+      <eibrs enable="true"/>
+      <bhiDisS enable="false"/>
+     </init>
+     <vmEntry>
+      <ibpb enable="true"/>
+      <verw enable="false"/>
+      <l1dFlush enable="false"/>
+     </vmEntry>
+     <vmExit>
+      <ibrsLegacy enable="false"/>
+      <rsbStuffing enable="true" mode="singleCall"/>
+      <bhbLoop enable="true"/>
+     </vmExit>
+    </mitigations>
    </x86_64>
   </processor>
   <memory>
@@ -258,7 +278,7 @@
   <memory alignment="16#1000#" caching="WB" name="tau0|bin" size="16#0001_0000#" type="subject_binary">
    <file filename="tau0" offset="16#001f_f000#"/>
   </memory>
-  <memory alignment="16#1000#" caching="WB" name="kernel_text" physicalAddress="16#0010_0000#" size="16#0001_1000#" type="kernel_binary">
+  <memory alignment="16#1000#" caching="WB" name="kernel_text" physicalAddress="16#0010_0000#" size="16#0001_2000#" type="kernel_binary">
    <file filename="kernel" offset="16#0000#"/>
   </memory>
   <memory alignment="16#1000#" caching="WB" name="kernel_global_data" physicalAddress="16#0012_b000#" size="16#1000#" type="kernel_binary">
