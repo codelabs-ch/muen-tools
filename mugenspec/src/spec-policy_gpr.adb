@@ -78,10 +78,6 @@ is
       --  enabled and "False" otherwise.
       function Has_VM_Entry_Leaf (Name : String) return String;
 
-      --  Returns the string "True" if any vmEntry mitigation leaf is
-      --  enabled and "False" otherwise.
-      function Has_VM_Entry_Mitigations return String;
-
       --  Returns the string "True" if the given vmExit mitigation leaf is
       --  enabled and "False" otherwise.
       function Has_VM_Exit_Leaf (Name : String) return String;
@@ -195,32 +191,6 @@ is
 
       ----------------------------------------------------------------------
 
-      function Has_VM_Entry_Mitigations return String
-      is
-         Leaves : constant DOM.Core.Node_List := XPath_Query
-           (N     => Mitigations,
-            XPath => "vmEntry/*");
-      begin
-         if DOM.Core.Elements.Get_Attribute
-             (Elem => Mitigations,
-              Name => "enable") = "false"
-         then
-            return "False";
-         end if;
-         for I in 0 .. DOM.Core.Nodes.Length (List => Leaves) - 1 loop
-            if DOM.Core.Elements.Get_Attribute
-              (Elem => DOM.Core.Nodes.Item (List  => Leaves,
-                                            Index => I),
-               Name => "enable") = "true"
-            then
-               return "True";
-            end if;
-         end loop;
-         return "False";
-      end Has_VM_Entry_Mitigations;
-
-      ----------------------------------------------------------------------
-
       function Has_VM_Exit_Leaf (Name : String) return String
       is
          Leaf : constant DOM.Core.Node := Muxml.Utils.Get_Element
@@ -263,10 +233,6 @@ is
         (Template => Tmpl,
          Pattern  => "__archcap_check_enabled__",
          Content  => Has_Arch_Cap_Check);
-      Mutools.Templates.Replace
-        (Template => Tmpl,
-         Pattern  => "__vm_entry_enabled__",
-         Content  => Has_VM_Entry_Mitigations);
       Mutools.Templates.Replace
         (Template => Tmpl,
          Pattern  => "__vm_entry_ibpb_enabled__",

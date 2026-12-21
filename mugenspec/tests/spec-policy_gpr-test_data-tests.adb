@@ -124,10 +124,6 @@ package body Spec.Policy_Gpr.Test_Data.Tests is
                          & """False"";") > 0
                    and then Ada.Strings.Fixed.Index
                      (Source  => Content,
-                      Pattern => "VM_Entry_Enabled           : Boolean := "
-                         & """False"";") > 0
-                   and then Ada.Strings.Fixed.Index
-                     (Source  => Content,
                       Pattern => "VM_Entry_Ibpb_Enabled      : Boolean := "
                          & """False"";") > 0
                    and then Ada.Strings.Fixed.Index
