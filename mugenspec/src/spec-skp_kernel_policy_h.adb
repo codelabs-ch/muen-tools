@@ -744,11 +744,57 @@ is
            (Template => Tmpl,
             Filename => Output_Dir & "/skp-kernel.ads");
       end Write_Kernel_Spec;
+
+      --  Write the virtual section addresses shared by all kernel CPUs.
+      procedure Write_Linker_Addresses;
+
+      procedure Write_Linker_Addresses
+      is
+         Filename  : constant String := Output_Dir & "/kernel-addresses.ld";
+         Addresses : Unbounded_String;
+
+         procedure Append_Address (Logical : String);
+
+         procedure Append_Address (Logical : String)
+         is
+            Address : constant String := Muxml.Utils.Get_Attribute
+              (Doc   => Policy.Doc,
+               XPath => "/system/kernel/memory/cpu[@id='0']/"
+               & "memory[@logical='" & Logical & "']",
+               Name  => "virtualAddress");
+         begin
+            if Address'Length = 0 then
+               raise Muxml.Validation_Error with "Missing kernel mapping for '"
+                 & Logical & "' on CPU 0";
+            end if;
+
+            Append (Source   => Addresses,
+                    New_Item => "HIDDEN (kernel_" & Logical & "_addr = 0x"
+                    & Mutools.Utils.To_Hex
+                      (Number    => Unsigned_64'Value (Address),
+                       Normalize => False)
+                    & ");" & ASCII.LF);
+         end Append_Address;
+      begin
+         Append_Address (Logical => "text");
+         Append_Address (Logical => "data");
+         Append_Address (Logical => "bss");
+         Append_Address (Logical => "global_data");
+         Append_Address (Logical => "ro");
+
+         Mulog.Log (Msg => "Writing kernel linker addresses to '"
+                    & Filename & "'");
+         Mutools.Templates.Write
+           (Template => Mutools.Templates.Create
+              (Content => To_String (Addresses)),
+            Filename => Filename);
+      end Write_Linker_Addresses;
    begin
       Write_Kernel_Spec (Output_Dir => Output_Dir,
                          Policy     => Policy);
       Write_Kernel_Header (Output_Dir => Output_Dir,
                            Policy     => Policy);
+      Write_Linker_Addresses;
    end Write_X86_64;
 
 end Spec.Skp_Kernel_Policy_H;

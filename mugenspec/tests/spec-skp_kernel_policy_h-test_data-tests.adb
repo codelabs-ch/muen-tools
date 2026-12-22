@@ -44,6 +44,7 @@ package body Spec.Skp_Kernel_Policy_H.Test_Data.Tests is
       declare
          Policy     : Muxml.XML_Data_Type;
          Kernel_Hdr : constant String := "obj/policy.h";
+         Linker_Ld  : constant String := "obj/kernel-addresses.ld";
       begin
          Muxml.Parse (Data => Policy,
                       Kind => Muxml.Format_B,
@@ -61,6 +62,7 @@ package body Spec.Skp_Kernel_Policy_H.Test_Data.Tests is
                   Filename2 => Kernel_Hdr),
                  Message   => "policy.h mismatch (x86/64)");
          Ada.Directories.Delete_File (Name => Kernel_Hdr);
+         Ada.Directories.Delete_File (Name => Linker_Ld);
       end Write_X86_64;
 
       Write_ARMv8a :
@@ -137,6 +139,7 @@ package body Spec.Skp_Kernel_Policy_H.Test_Data.Tests is
       Policy      : Muxml.XML_Data_Type;
       Kernel_Spec : constant String := "obj/skp-kernel.ads";
       Kernel_Hdr  : constant String := "obj/policy.h";
+      Linker_Ld   : constant String := "obj/kernel-addresses.ld";
    begin
       Muxml.Parse (Data => Policy,
                    Kind => Muxml.Format_B,
@@ -154,6 +157,11 @@ package body Spec.Skp_Kernel_Policy_H.Test_Data.Tests is
                Filename2 => Kernel_Hdr),
               Message   => "policy.h mismatch (x86/64)");
       Ada.Directories.Delete_File (Name => Kernel_Hdr);
+      Assert (Condition => Test_Utils.Equal_Files
+              (Filename1 => "data/kernel-addresses.ld.ref",
+               Filename2 => Linker_Ld),
+              Message   => "Kernel linker addresses mismatch");
+      Ada.Directories.Delete_File (Name => Linker_Ld);
 --  begin read only
    end Test_Write_X86_64;
 --  end read only

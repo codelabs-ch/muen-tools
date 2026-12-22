@@ -106,6 +106,10 @@
   <memory alignment="16#1000#" caching="WB" name="kernel_interrupt_stack_0" physicalAddress="16#0031_2000#" size="16#1000#" type="kernel"/>
   <memory alignment="16#1000#" caching="WB" name="kernel_interrupt_stack_1" physicalAddress="16#0031_3000#" size="16#1000#" type="kernel"/>
   <memory alignment="16#1000#" caching="UC" name="kernel_data" physicalAddress="16#0011_8000#" size="16#6000#" type="kernel_binary"/>
+  <memory alignment="16#1000#" caching="WB" name="kernel_bss_0" physicalAddress="16#0012_6000#" size="16#1000#" type="kernel_binary"/>
+  <memory alignment="16#1000#" caching="WB" name="kernel_bss_1" physicalAddress="16#0012_7000#" size="16#1000#" type="kernel_binary"/>
+  <memory alignment="16#1000#" caching="WB" name="kernel_global_data" physicalAddress="16#0012_b000#" size="16#1000#" type="kernel_binary"/>
+  <memory alignment="16#1000#" caching="WB" name="kernel_ro" physicalAddress="16#0012_f000#" size="16#1000#" type="kernel_binary"/>
   <memory alignment="16#1000#" caching="UC" name="sys_interface" physicalAddress="16#001f_f000#" size="16#1000#" type="system"/>
   <memory alignment="16#1000#" caching="WB" name="microcode" physicalAddress="16#002f_f000#" size="16#1000#" type="kernel_microcode"/>
   <memory alignment="16#1000#" caching="WB" name="kernel_0|pt" physicalAddress="16#0020_0000#" size="16#4000#" type="system_pt">
@@ -196,6 +200,9 @@
     <memory executable="false" logical="stack" physical="kernel_stack_0" virtualAddress="16#0011_2000#" writable="true"/>
     <memory executable="false" logical="interrupt_stack" physical="kernel_interrupt_stack_0" virtualAddress="16#0011_3000#" writable="true"/>
     <memory executable="true" logical="data" physical="kernel_data" virtualAddress="16#0011_8000#" writable="true"/>
+    <memory executable="false" logical="bss" physical="kernel_bss_0" virtualAddress="16#0012_2000#" writable="true"/>
+    <memory executable="false" logical="global_data" physical="kernel_global_data" virtualAddress="16#0012_b000#" writable="true"/>
+    <memory executable="false" logical="ro" physical="kernel_ro" virtualAddress="16#0012_f000#" writable="false"/>
     <memory executable="false" logical="tau0_interface" physical="sys_interface" virtualAddress="16#001f_f000#" writable="false"/>
     <memory executable="false" logical="tau0|state" physical="tau0|state" virtualAddress="16#001e_0000#" writable="true"/>
     <memory executable="false" logical="tau0|timed_event" physical="tau0|timed_event" virtualAddress="16#0040_0000#" writable="true"/>
@@ -215,6 +222,9 @@
     <memory executable="false" logical="stack" physical="kernel_stack_1" virtualAddress="16#0011_2000#" writable="true"/>
     <memory executable="false" logical="interrupt_stack" physical="kernel_interrupt_stack_1" virtualAddress="16#0011_3000#" writable="true"/>
     <memory executable="true" logical="data" physical="kernel_data" virtualAddress="16#0011_8000#" writable="true"/>
+    <memory executable="false" logical="bss" physical="kernel_bss_1" virtualAddress="16#0012_2000#" writable="true"/>
+    <memory executable="false" logical="global_data" physical="kernel_global_data" virtualAddress="16#0012_b000#" writable="true"/>
+    <memory executable="false" logical="ro" physical="kernel_ro" virtualAddress="16#0012_f000#" writable="false"/>
     <memory executable="false" logical="tau0_interface" physical="sys_interface" virtualAddress="16#001f_f000#" writable="false"/>
     <memory executable="false" logical="subject1|msrstore" physical="subject1|msrstore" virtualAddress="16#0080_1000#" writable="true"/>
     <memory executable="false" logical="scheduling_info_2" physical="scheduling_info_2" virtualAddress="16#0090_1000#" writable="true"/>

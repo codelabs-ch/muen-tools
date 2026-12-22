@@ -1,0 +1,5 @@
+HIDDEN (kernel_text_addr = 0x100000);
+HIDDEN (kernel_data_addr = 0x118000);
+HIDDEN (kernel_bss_addr = 0x122000);
+HIDDEN (kernel_global_data_addr = 0x12b000);
+HIDDEN (kernel_ro_addr = 0x12f000);
